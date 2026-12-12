@@ -95,6 +95,11 @@ window.drawRoute = function (map, opts) {
   });
   map.moveLayer("place-dot");
   map.moveLayer("place-name");
+  // Invisible markers along the route claim its space first, so place names move aside or hide.
+  map.addImage("route-space", { width: 2, height: 2, data: new Uint8Array(16) });
+  map.addLayer({ id: "route-space", type: "symbol", source: "route",
+    layout: { "symbol-placement": "line", "symbol-spacing": 5, "icon-image": "route-space", "icon-allow-overlap": true, "icon-ignore-placement": false,
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 6 * k, 16, 9 * k, 18, 13 * k] } });
 
 
 
@@ -156,24 +161,33 @@ function nearStops(stops, r) {
 }
 
 // Draw (or redraw) one stop with its label on the chosen side.
+var D = 24, Q = 17;
 var SIDES = {
-  left:  { cls: " l",  anchor: "right",  offset: [18, 0] },
-  right: { cls: "",    anchor: "left",   offset: [-18, 0] },
-  up:    { cls: " up", anchor: "bottom", offset: [0, 18] },
-  down:  { cls: " dn", anchor: "top",    offset: [0, -18] }
+  right:      { anchor: "left",         offset: [D, 0] },
+  left:       { anchor: "right",        offset: [-D, 0] },
+  up:         { anchor: "bottom",       offset: [0, -D] },
+  down:       { anchor: "top",          offset: [0, D] },
+  upright:    { anchor: "bottom-left",  offset: [Q, -Q] },
+  upleft:     { anchor: "bottom-right", offset: [-Q, -Q] },
+  downright:  { anchor: "top-left",     offset: [Q, Q] },
+  downleft:   { anchor: "top-right",    offset: [-Q, Q] }
 };
 function placeStop(map, s) {
+  var st = s.st, side = SIDES[s.side] || SIDES.right, cls = "stop" + (st.end ? " end" : "") + (st.turn ? " turn" : "");
+  if (!s.dot) {
+    var d = document.createElement("div"); d.className = cls + " dot";
+    var b = document.createElement("b"); b.textContent = st.key; d.appendChild(b);
+    s.dot = new maplibregl.Marker({ element: d }).setLngLat([st.at[1], st.at[0]]).addTo(map);
+  }
   if (s.marker) s.marker.remove();
-  var st = s.st, side = SIDES[s.side] || SIDES.right;
-  var el = document.createElement("div");
-  el.className = "stop" + side.cls + (st.end ? " end" : "") + (st.turn ? " turn" : "");
-  var dot = document.createElement("b"); dot.textContent = st.key;
+  var el = document.createElement("div"); el.className = cls + " lab";
   var tag = document.createElement("span");
   var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
   var nt = document.createElement("em"); nt.textContent = st.note;
-  tag.append(nm, nt); el.append(dot, tag);
+  tag.append(nm, nt); el.appendChild(tag);
   s.marker = new maplibregl.Marker({ element: el, anchor: side.anchor, offset: side.offset })
     .setLngLat([st.at[1], st.at[0]]).addTo(map);
+  s.dot.getElement().style.zIndex = 3;
 }
 
 // Fit the route so every stop label and badge sits fully inside the map.
@@ -213,16 +227,31 @@ function arrangeStops(map) {
   var outside = function (r) {
     return Math.max(0, box.left + mg - r.left) + Math.max(0, r.right - box.right + mg) + Math.max(0, box.top + mg - r.top) + Math.max(0, r.bottom - box.bottom + mg);
   };
+  // Points every few pixels along the route, in page coordinates.
+  var pts = [], path = window.ROUTE.path;
+  for (var i = 0; i < path.length; i++) {
+    var p = map.project(path[i]), q = { x: p.x + box.left, y: p.y + box.top };
+    if (pts.length) {
+      var last = pts[pts.length - 1], dx = q.x - last.x, dy = q.y - last.y, n = Math.floor(Math.hypot(dx, dy) / 4);
+      for (var k = 1; k < n; k++) pts.push({ x: last.x + dx * k / n, y: last.y + dy * k / n });
+    }
+    pts.push(q);
+  }
+  var onRoute = function (r) {
+    var c = 0, pad = 9;
+    pts.forEach(function (t) { if (t.x > r.left - pad && t.x < r.right + pad && t.y > r.top - pad && t.y < r.bottom + pad) c++; });
+    return c;
+  };
+  var dots = stops.map(function (o) { return o.dot.getElement().querySelector("b").getBoundingClientRect(); });
   var placed = [];
   stops.forEach(function (s) {
     var pref = s.st.label || "right", best = null;
-    ["left", "right", "up", "down"].forEach(function (side) {
+    Object.keys(SIDES).forEach(function (side) {
       s.side = side; placeStop(map, s);
       var r = s.marker.getElement().querySelector("span").getBoundingClientRect();
-      var dots = stops.filter(function (o) { return o !== s && o.marker; }).map(function (o) { return o.marker.getElement().querySelector("b").getBoundingClientRect(); });
-      var cost = outside(r) * 400;
+      var cost = outside(r) * 400 + onRoute(r) * 600;
       placed.concat(dots).forEach(function (q) { cost += area(r, q) * 4; });
-      if (side !== pref) cost += 300;
+      if (side !== pref) cost += side.length > 5 ? 60 : 40;
       if (!best || cost < best.cost) best = { side: side, cost: cost };
     });
     s.side = best.side; placeStop(map, s);
