@@ -68,6 +68,13 @@ window.drawRoute = function (map, opts) {
   map.addLayer({ id: "route-arrows", type: "symbol", source: "route",
     layout: { "symbol-placement": "line", "symbol-spacing": 70 * k, "icon-image": "route-arrow", "icon-size": 0.9 * k, "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
 
+  // Invisible markers packed along the route so place names never sit on the line.
+  map.addImage("route-space", { width: 2, height: 2, data: new Uint8Array(16) });
+  map.addLayer({ id: "route-space", type: "symbol", source: "route",
+    layout: { "symbol-placement": "line", "symbol-spacing": 6, "icon-image": "route-space", "icon-allow-overlap": true, "icon-ignore-placement": false,
+      "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 6 * k, 16, 9 * k, 18, 13 * k], "icon-padding": 2 } });
+
+
   R.stops.forEach(function (st) {
     var left = st.label === "left";
     var el = document.createElement("div");
