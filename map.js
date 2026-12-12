@@ -73,6 +73,11 @@ window.drawRoute = function (map, opts) {
   map.addLayer({ id: "route-space", type: "symbol", source: "route",
     layout: { "symbol-placement": "line", "symbol-spacing": 6, "icon-image": "route-space", "icon-allow-overlap": true, "icon-ignore-placement": false,
       "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 6 * k, 16, 9 * k, 18, 13 * k], "icon-padding": 2 } });
+  // Street names stay readable on top of the route (placed before the reserved space).
+  map.getStyle().layers.forEach(function (l) {
+    if (l["source-layer"] === "transportation_name" && l.type === "symbol") { try { map.moveLayer(l.id); } catch (e) {} }
+  });
+
 
 
   R.stops.forEach(function (st) {
