@@ -15,6 +15,7 @@ window.routeBounds = function () {
 };
 
 // Point at a distance (metres) along the route; negative counts back from the end.
+window.pointAlong = pointAlong;
 function pointAlong(path, m) {
   var segs = [], total = 0;
   for (var i = 1; i < path.length; i++) { var d = LL(path[i - 1]).distanceTo(LL(path[i])); segs.push(d); total += d; }
