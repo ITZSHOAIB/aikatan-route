@@ -59,24 +59,35 @@ window.drawRoute = function (map, opts) {
     if (l["source-layer"] === "transportation_name" && Array.isArray(f) && typeof f[0] === "string") { font = f; return true; }
     return false;
   });
-  var kind = ["match", ["get", "class"],
-    ["restaurant", "cafe", "fast_food", "bakery", "ice_cream", "bar", "pub", "food_court", "beverages", "confectionery"], "#e8710a",
-    ["hospital", "pharmacy", "clinic", "doctors", "dentist", "veterinary"], "#d93025",
-    ["school", "college", "university", "kindergarten", "library"], "#8d6e63",
-    ["bank", "atm", "post", "office", "town_hall"], "#1a8f9e",
-    ["place_of_worship"], "#6d4c9f",
-    ["park", "garden", "playground", "pitch", "sports_centre", "stadium", "swimming_pool"], "#2e9b4f",
-    ["bus", "railway", "fuel", "parking", "car", "car_repair", "taxi"], "#5f6368",
-    "#1a73e8"];
+  // Place types: [classes, colour]. Dot and name are drawn together, so no dot appears without its name.
+  var KINDS = [
+    [["restaurant", "cafe", "fast_food", "bakery", "ice_cream", "bar", "pub", "food_court", "beverages", "confectionery"], "#e8710a"],
+    [["hospital", "pharmacy", "clinic", "doctors", "dentist", "veterinary"], "#d93025"],
+    [["school", "college", "university", "kindergarten", "library"], "#8d6e63"],
+    [["bank", "atm", "post", "office", "town_hall"], "#1a8f9e"],
+    [["place_of_worship"], "#6d4c9f"],
+    [["park", "garden", "playground", "pitch", "sports_centre", "stadium", "swimming_pool"], "#2e9b4f"],
+    [["bus", "railway", "fuel", "parking", "car", "car_repair", "taxi"], "#5f6368"]
+  ];
+  var dotImg = function (color) {
+    var s = 32, c = document.createElement("canvas"); c.width = c.height = s;
+    var g = c.getContext("2d");
+    g.fillStyle = "#fff"; g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, 7); g.fill();
+    g.fillStyle = color; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 5, 0, 7); g.fill();
+    return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
+  };
+  var kind = ["match", ["get", "class"]], icon = ["match", ["get", "class"]];
+  KINDS.forEach(function (kd, i) { map.addImage("dot" + i, dotImg(kd[1]), { pixelRatio: 2 }); kind.push(kd[0], kd[1]); icon.push(kd[0], "dot" + i); });
+  map.addImage("dotx", dotImg("#1a73e8"), { pixelRatio: 2 });
+  kind.push("#1a73e8"); icon.push("dotx");
   var label = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
   var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
   var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", ["within", nearStops(R.stops, 55)]], ["!", localScript]];
-  map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
-    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5 * tk, 17, 5.5 * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
   map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
-    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
-      "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.6, "text-justify": "auto", "text-max-width": 8,
-      "text-padding": 2, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
+    layout: { "icon-image": icon, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7 * tk, 17, 1 * tk],
+      "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
+      "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.75, "text-justify": "auto", "text-max-width": 8,
+      "text-padding": 2, "text-optional": false, "icon-optional": false, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
 
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
@@ -89,11 +100,10 @@ window.drawRoute = function (map, opts) {
   map.addLayer({ id: "route-arrows", type: "symbol", source: "route",
     layout: { "symbol-placement": "line", "symbol-spacing": 60 * k, "icon-image": "route-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.55 * k, 16, 0.8 * k, 18, 1.05 * k], "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
 
-  // Street names, place dots and place names sit on top of the route line.
+  // Street names and place names sit on top of the route line.
   map.getStyle().layers.forEach(function (l) {
     if (l["source-layer"] === "transportation_name" && l.type === "symbol") { try { map.moveLayer(l.id); } catch (e) {} }
   });
-  map.moveLayer("place-dot");
   map.moveLayer("place-name");
   // Invisible markers along the route claim its space first, so place names move aside or hide.
   map.addImage("route-space", { width: 2, height: 2, data: new Uint8Array(16) });
@@ -191,6 +201,26 @@ function placeStop(map, s) {
 }
 
 // Fit the route so every stop label and badge sits fully inside the map.
+// Hide place names that sit under the A-D stop labels (those labels are drawn over the map).
+function hideCovered(map) {
+  if (!map.getLayer("place-name")) return;
+  var el = map.getContainer(), box = el.getBoundingClientRect();
+  var sx = (el.offsetWidth || box.width) / (box.width || 1), sy = (el.offsetHeight || box.height) / (box.height || 1);
+  var names = {};
+  (map._stops || []).forEach(function (s) {
+    [s.marker, s.dot].forEach(function (mk) {
+      if (!mk) return;
+      var r = mk.getElement().firstElementChild.getBoundingClientRect(), pad = 4;
+      var bbox = [[(r.left - box.left - pad) * sx, (r.top - box.top - pad) * sy], [(r.right - box.left + pad) * sx, (r.bottom - box.top + pad) * sy]];
+      map.queryRenderedFeatures(bbox, { layers: ["place-name"] }).forEach(function (f) { if (f.properties.name) names[f.properties.name] = 1; });
+    });
+  });
+  var list = Object.keys(names);
+  if (!list.length) return;
+  var base = map._placeFilter || (map._placeFilter = map.getFilter("place-name"));
+  map.setFilter("place-name", ["all", base, ["!", ["in", ["get", "name"], ["literal", list]]]]);
+}
+
 window.fitWithLabels = function (map, pad) {
   // The route comes first: fit it tightly, flip labels that would run off the edge,
   // and only widen the framing if a label cannot fit on either side.
@@ -214,6 +244,7 @@ window.fitWithLabels = function (map, pad) {
     fit();
     arrangeStops(map);
   }
+  map.once("idle", function () { hideCovered(map); });
   return p;
 };
 
