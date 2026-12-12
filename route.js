@@ -11,6 +11,15 @@ window.ROUTE = {
     { key: "C", name: "Masjid More", note: "Take the sharp left", label: "left", at: [22.4742772, 88.3394457], turn: true },
     { key: "D", name: "Aikatan, SBI Housing Community Center", short: "Aikatan", note: "SBI Housing Community Center", label: "right", at: [22.4813085, 88.3438767], end: true }
   ],
+  // Big turn arrows on the map. "m" is metres along the route (negative = from the end).
+  turns: [
+    { m: 1144, text: "Keep left at the fork", icon: "keep-left", label: "right" },
+    { at: [22.4742050, 88.3395080], text: "Sharp left", icon: "sharp-left", label: "right" },
+    { m: -28, text: "Turn right into the lane", icon: "right", label: "left" }
+  ],
+  // Optional extra landmarks (shops, temples, signboards) to pin on the map:
+  // { name: "Sweet shop on the corner", at: [22.4745, 88.3397] }
+  landmarks: [],
   steps: [
     { mark: "A", text: "Start at Mahanayak Uttam Kumar Statue. Head south on Baburam Ghosh Road.", dist: "1 km" },
     { mark: "1", text: "Keep straight as the road becomes Mahatma Gandhi Road.", dist: "150 m" },
