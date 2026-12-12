@@ -68,11 +68,13 @@ window.drawRoute = function (map, opts) {
     ["park", "garden", "playground", "pitch", "sports_centre", "stadium", "swimming_pool"], "#2e9b4f",
     ["bus", "railway", "fuel", "parking", "car", "car_repair", "taxi"], "#5f6368",
     "#1a73e8"];
-  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"]];
+  var label = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
+  var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
+  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", localScript]];
   map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
     paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 3.5 * k * tk, 17, 5.5 * k * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
   map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
-    layout: { "text-field": ["get", "name"], "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10.5 * k * tk, 17, 13 * k * tk],
+    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10.5 * k * tk, 17, 13 * k * tk],
       "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.6, "text-justify": "auto", "text-max-width": 8,
       "text-padding": 2, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
@@ -97,7 +99,7 @@ window.drawRoute = function (map, opts) {
 
 
   map._stops = R.stops.map(function (st) {
-    var s = { st: st, left: st.label === "left", marker: null };
+    var s = { st: st, side: st.label || "right", marker: null };
     placeStop(map, s);
     return s;
   });
@@ -131,18 +133,37 @@ window.drawStepBadges = function (map) {
   });
 };
 
+// Area within about r metres of the route, as small squares (for showing names only along the path).
+function corridor(path, r) {
+  var polys = [], last = null, dy = r / 111320;
+  path.forEach(function (c, i) {
+    var p = new maplibregl.LngLat(c[0], c[1]);
+    if (last && p.distanceTo(last) < r * 0.6 && i < path.length - 1) return;
+    last = p;
+    var dx = dy / Math.cos(c[1] * Math.PI / 180);
+    polys.push([[[c[0] - dx, c[1] - dy], [c[0] + dx, c[1] - dy], [c[0] + dx, c[1] + dy], [c[0] - dx, c[1] + dy], [c[0] - dx, c[1] - dy]]]);
+  });
+  return { type: "MultiPolygon", coordinates: polys };
+}
+
 // Draw (or redraw) one stop with its label on the chosen side.
+var SIDES = {
+  left:  { cls: " l",  anchor: "right",  offset: [18, 0] },
+  right: { cls: "",    anchor: "left",   offset: [-18, 0] },
+  up:    { cls: " up", anchor: "bottom", offset: [0, 18] },
+  down:  { cls: " dn", anchor: "top",    offset: [0, -18] }
+};
 function placeStop(map, s) {
   if (s.marker) s.marker.remove();
-  var st = s.st, left = s.left;
+  var st = s.st, side = SIDES[s.side] || SIDES.right;
   var el = document.createElement("div");
-  el.className = "stop" + (left ? " l" : "") + (st.end ? " end" : "") + (st.turn ? " turn" : "");
+  el.className = "stop" + side.cls + (st.end ? " end" : "") + (st.turn ? " turn" : "");
   var dot = document.createElement("b"); dot.textContent = st.key;
   var tag = document.createElement("span");
   var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
   var nt = document.createElement("em"); nt.textContent = st.note;
   tag.append(nm, nt); el.append(dot, tag);
-  s.marker = new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 18 : -18, 0] })
+  s.marker = new maplibregl.Marker({ element: el, anchor: side.anchor, offset: side.offset })
     .setLngLat([st.at[1], st.at[0]]).addTo(map);
 }
 
@@ -158,16 +179,7 @@ window.fitWithLabels = function (map, pad) {
     return { L: b.left + mg - r.left, R: r.right - (b.right - mg), T: b.top + mg - r.top, B: r.bottom - (b.bottom - mg) };
   };
   fit();
-  (map._stops || []).forEach(function (s) {
-    var o = over(s.marker.getElement().querySelector("span"));
-    if ((s.left && o.L > 0) || (!s.left && o.R > 0)) {
-      s.left = !s.left; placeStop(map, s);
-      var o2 = over(s.marker.getElement().querySelector("span"));
-      if ((s.left && o2.L > 0) || (!s.left && o2.R > 0)) {
-        if (Math.max(o2.L, o2.R) > Math.max(o.L, o.R)) { s.left = !s.left; placeStop(map, s); }
-      }
-    }
-  });
+  arrangeStops(map);
   for (var n = 0; n < 4; n++) {
     var L = 0, R = 0, T = 0, B = 0;
     map.getContainer().querySelectorAll(".stop span, .stop b, .stepnum, .turn-call").forEach(function (el) {
@@ -176,9 +188,38 @@ window.fitWithLabels = function (map, pad) {
     if (L <= 0 && R <= 0 && T <= 0 && B <= 0) break;
     p.left += Math.max(0, L); p.right += Math.max(0, R); p.top += Math.max(0, T); p.bottom += Math.max(0, B);
     fit();
+    arrangeStops(map);
   }
   return p;
 };
+
+// Put each stop label on the side (left, right, above, below) where it stays inside the map
+// and does not cover another stop or its label.
+function arrangeStops(map) {
+  var stops = map._stops || [], box = map.getContainer().getBoundingClientRect(), mg = 8;
+  var area = function (a, b) {
+    var w = Math.min(a.right, b.right) - Math.max(a.left, b.left), h = Math.min(a.bottom, b.bottom) - Math.max(a.top, b.top);
+    return w > 0 && h > 0 ? w * h : 0;
+  };
+  var outside = function (r) {
+    return Math.max(0, box.left + mg - r.left) + Math.max(0, r.right - box.right + mg) + Math.max(0, box.top + mg - r.top) + Math.max(0, r.bottom - box.bottom + mg);
+  };
+  var placed = [];
+  stops.forEach(function (s) {
+    var pref = s.st.label || "right", best = null;
+    ["left", "right", "up", "down"].forEach(function (side) {
+      s.side = side; placeStop(map, s);
+      var r = s.marker.getElement().querySelector("span").getBoundingClientRect();
+      var dots = stops.filter(function (o) { return o !== s && o.marker; }).map(function (o) { return o.marker.getElement().querySelector("b").getBoundingClientRect(); });
+      var cost = outside(r) * 400;
+      placed.concat(dots).forEach(function (q) { cost += area(r, q) * 4; });
+      if (side !== pref) cost += 300;
+      if (!best || cost < best.cost) best = { side: side, cost: cost };
+    });
+    s.side = best.side; placeStop(map, s);
+    placed.push(s.marker.getElement().querySelector("span").getBoundingClientRect());
+  });
+}
 
 // Shared setup for the print layouts.
 window.printMap = function (container, o) {

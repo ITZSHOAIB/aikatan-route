@@ -6,7 +6,7 @@
 <title>Route to Aikatan (print)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121234">
+<link rel="stylesheet" href="style.css?v=202612121249">
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -15,7 +15,7 @@ body{margin:0;background:#3b2a24;font:10pt/1.3 "Jost",system-ui,sans-serif;color
 .bar button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#b8862b;color:#fff;font:500 16px "Jost",sans-serif;cursor:pointer}
 
 .sheet{width:210mm;height:297mm;margin:12px auto;background:#fffaf0;padding:9mm 9mm 8mm;display:flex;flex-direction:column;gap:5mm;overflow:hidden}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 52mm;gap:6mm}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 54mm;gap:8mm}
 .frame{position:relative;border:.8mm solid #b8862b;border-radius:3mm;overflow:hidden}
 #map{position:absolute;inset:0}
 .frame .stop span{padding:6px 10px}.frame .stop strong{font-size:16px}.frame .stop em{font-size:14px}
@@ -34,7 +34,7 @@ body{margin:0;background:#3b2a24;font:10pt/1.3 "Jost",system-ui,sans-serif;color
 .st i.t{background:#0e4f52;border-color:#0e4f52;color:#fff;width:11mm;height:11mm;margin-left:-.75mm;font-size:13pt}
 .st p{margin:0;font-size:11pt;line-height:1.25}
 .st.key p{font-weight:600;color:#0e4f52}
-.seg{flex:1;min-height:9mm;position:relative;display:flex;align-items:center;padding-left:12.5mm}
+.seg{flex:1;min-height:12mm;position:relative;display:flex;align-items:center;padding-left:12.5mm}
 .seg svg{position:absolute;left:3.2mm;top:50%;transform:translateY(-50%)}
 .seg span{font-size:10pt;font-weight:600;color:#c2410c}
 footer{display:flex;align-items:center;justify-content:space-between;gap:6mm;border-top:.4mm solid #d8b56a;padding-top:4mm}
@@ -61,8 +61,8 @@ h1{margin:0;font:700 28pt/1 "Cormorant Garamond",serif;color:#7a1325}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="route.js?v=202612121234"></script>
-<script src="map.js?v=202612121234"></script>
+<script src="route.js?v=202612121249"></script>
+<script src="map.js?v=202612121249"></script>
 <script>
 {
 const R=window.ROUTE,st=document.getElementById('st');
@@ -79,7 +79,7 @@ document.getElementById('steps').innerHTML=R.steps.map((s,i)=>{
 const map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:30},
   interactive:false,attributionControl:{compact:false},preserveDrawingBuffer:true,pixelRatio:Math.max(window.devicePixelRatio||1,3),fadeDuration:0});
 let ready=false;
-map.on('load',()=>{drawRoute(map,{scale:1,text:1.4});requestAnimationFrame(()=>fitWithLabels(map,{top:28,bottom:28,left:24,right:24}))});
+map.on('load',()=>{drawRoute(map,{scale:1,text:1.4});requestAnimationFrame(()=>fitWithLabels(map,{top:60,bottom:60,left:56,right:56}))});
 map.on('idle',()=>{ready=true;st.textContent='Map ready · QR opens '+target});
 document.getElementById('pr').addEventListener('click',()=>{
   if(ready)window.print();else{st.textContent='Waiting for the map…';map.once('idle',()=>setTimeout(()=>window.print(),300))}
