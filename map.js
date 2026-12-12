@@ -52,6 +52,20 @@ window.drawRoute = function (map, opts) {
   opts = opts || {};
   var R = window.ROUTE, k = opts.scale || 1;
 
+  // Wedding palette for the base map: ivory ground, soft greens and blues, white roads.
+  map.getStyle().layers.forEach(function (l) {
+    var sl = l["source-layer"] || "", id = l.id;
+    try {
+      if (l.type === "background") map.setPaintProperty(id, "background-color", "#fbf5ea");
+      else if (l.type === "fill" && /water/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#d3e1e6");
+      else if (l.type === "fill" && /building/.test(id + sl)) { map.setPaintProperty(id, "fill-color", "#efe3cf"); map.setPaintProperty(id, "fill-outline-color", "#e2d2b6"); }
+      else if (l.type === "fill" && /park|grass|wood|forest|landcover|landuse/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#e6ead3");
+      else if (l.type === "line" && sl === "transportation" && !/rail|path|ferry|transit|tunnel-railway/.test(id)) {
+        map.setPaintProperty(id, "line-color", /casing/.test(id) ? "#dccbac" : "#ffffff");
+      }
+    } catch (e) {}
+  });
+
   // Show every named place in the map data (the default style hides most of them),
   // and make shop, place and street names easy to read.
   var poiDone = false;
@@ -69,7 +83,7 @@ window.drawRoute = function (map, opts) {
         map.setLayoutProperty(l.id, "text-max-width", 8);
         map.setLayoutProperty(l.id, "text-optional", true);
         map.setLayoutProperty(l.id, "text-padding", 1);
-        map.setPaintProperty(l.id, "text-color", "#5b3a12");
+        map.setPaintProperty(l.id, "text-color", "#6b4a1a");
         map.setPaintProperty(l.id, "text-halo-width", 1.8);
         map.setPaintProperty(l.id, "text-halo-color", "#ffffff");
       } else if (l["source-layer"] === "transportation_name") {
@@ -77,7 +91,7 @@ window.drawRoute = function (map, opts) {
         map.setPaintProperty(l.id, "text-halo-color", "#ffffff");
         map.setPaintProperty(l.id, "text-halo-width", 2);
       } else if (l["source-layer"] === "place") {
-        map.setPaintProperty(l.id, "text-color", "#0e4f52");
+        map.setPaintProperty(l.id, "text-color", "#7a1325");
       }
     } catch (e) {}
   });
@@ -87,40 +101,26 @@ window.drawRoute = function (map, opts) {
   map.addImage("route-arrow", canvasImage(function (g, s) {
     g.lineJoin = "round"; g.lineCap = "round";
     var path = function () { g.beginPath(); g.moveTo(s * .3, s * .2); g.lineTo(s * .7, s * .5); g.lineTo(s * .3, s * .8); };
-    g.strokeStyle = "#0b2f80"; g.lineWidth = s * .26; path(); g.stroke();
-    g.strokeStyle = "#ffffff"; g.lineWidth = s * .13; path(); g.stroke();
+    g.strokeStyle = "#3d0710"; g.lineWidth = s * .26; path(); g.stroke();
+    g.strokeStyle = "#f3d27a"; g.lineWidth = s * .13; path(); g.stroke();
   }, 64), { pixelRatio: 2 });
-  map.addImage("no-entry", canvasImage(function (g, s) {
-    g.fillStyle = "#fff"; g.beginPath(); g.arc(s / 2, s / 2, s / 2, 0, 7); g.fill();
-    g.fillStyle = "#c8102e"; g.beginPath(); g.arc(s / 2, s / 2, s / 2 - 4, 0, 7); g.fill();
-    g.fillStyle = "#fff"; g.fillRect(s * .22, s * .42, s * .56, s * .16);
-  }, 48), { pixelRatio: 2 });
-
-  // Wrong turns (filled in once the street data has loaded)
-  map.addSource("wrong", { type: "geojson", data: { type: "FeatureCollection", features: [] } });
-  map.addLayer({ id: "wrong-line", type: "line", source: "wrong", filter: ["==", "$type", "LineString"],
-    layout: { "line-cap": "round" },
-    paint: { "line-color": "#c8102e", "line-opacity": 0.75, "line-width": 3.5 * k, "line-dasharray": [1.2, 1.2] } });
-  map.addLayer({ id: "wrong-sign", type: "symbol", source: "wrong", filter: ["==", "$type", "Point"],
-    layout: { "icon-image": "no-entry", "icon-size": 0.8 * k, "icon-allow-overlap": true, "icon-ignore-placement": true } });
-
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
   map.addLayer({ id: "route-glow", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": "#1a56db", "line-opacity": 0.2, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 14 * k, 18, 34 * k] } });
+    paint: { "line-color": "#b8862b", "line-opacity": 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 14 * k, 18, 34 * k] } });
   map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#ffffff", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 9 * k, 18, 20 * k] } });
   map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": "#1a56db", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 5.5 * k, 18, 13 * k] } });
+    paint: { "line-color": "#7a1325", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 5.5 * k, 18, 13 * k] } });
   map.addLayer({ id: "route-arrows", type: "symbol", source: "route",
     layout: { "symbol-placement": "line", "symbol-spacing": 55 * k, "icon-image": "route-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.6 * k, 16, 0.85 * k, 18, 1.1 * k], "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
 
   // Stops: map pins whose tip sits exactly on the route
   R.stops.forEach(function (st) {
     var left = st.label === "left";
-    var color = st.end ? "#1a56db" : st.turn ? "#0e4f52" : "#141a1c";
+    var color = st.end ? "#7a1325" : st.turn ? "#b8862b" : "#4a0b16";
     var el = document.createElement("div");
     el.className = "stop" + (left ? " l" : "") + (st.end ? " end" : "") + (st.turn ? " turn" : "");
-    el.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50C20 50 37 30 37 18A17 17 0 0 0 3 18C3 30 20 50 20 50Z" fill="' + color + '" stroke="#fff" stroke-width="3"/></svg>';
+    el.innerHTML = '<svg viewBox="0 0 40 52" aria-hidden="true"><path d="M20 50C20 50 37 30 37 18A17 17 0 0 0 3 18C3 30 20 50 20 50Z" fill="' + color + '" stroke="#f3d27a" stroke-width="3"/></svg>';
     var dot = document.createElement("b"); dot.textContent = st.key;
     var tag = document.createElement("span");
     var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
@@ -148,74 +148,4 @@ window.drawRoute = function (map, opts) {
     new maplibregl.Marker({ element: el, anchor: "left", offset: [-6, 0] }).setLngLat([lm.at[1], lm.at[0]]).addTo(map);
   });
 
-  var done = false;
-  map.on("idle", function () { if (!done) { done = true; markWrongTurns(map); } });
 };
-
-// Find every side road that meets the route and mark it as a turn not to take.
-function markWrongTurns(map) {
-  var R = window.ROUTE, path = R.path, n = path.length;
-  var pts = path.map(LL);
-  var seg = [0];
-  for (var i = 1; i < n; i++) seg.push(seg[i - 1] + pts[i - 1].distanceTo(pts[i]));
-  var total = seg[n - 1];
-
-  function routeDir(j, dir) {
-    var k2 = j;
-    while (k2 + dir >= 0 && k2 + dir < n && Math.abs(seg[k2] - seg[j]) < 14) k2 += dir;
-    return k2 === j ? null : bearing(pts[j], pts[k2]);
-  }
-
-  var feats;
-  try {
-    feats = map.querySourceFeatures("openmaptiles", { sourceLayer: "transportation",
-      filter: ["match", ["get", "class"], ["primary", "secondary", "tertiary", "minor", "service", "trunk"], true, false] });
-  } catch (e) { map._wrongDone = true; return; }
-
-  var bb = window.routeBounds(), pad = 0.0008;
-  var minX = bb.getWest() - pad, maxX = bb.getEast() + pad, minY = bb.getSouth() - pad, maxY = bb.getNorth() + pad;
-  var out = [], seen = {};
-
-  feats.forEach(function (f) {
-    var lines = f.geometry.type === "LineString" ? [f.geometry.coordinates] :
-      f.geometry.type === "MultiLineString" ? f.geometry.coordinates : [];
-    lines.forEach(function (line) {
-      for (var v = 0; v < line.length; v++) {
-        var c = line[v];
-        if (c[0] < minX || c[0] > maxX || c[1] < minY || c[1] > maxY) continue;
-        var cv = LL(c), best = -1, bd = 9;
-        for (var j = 0; j < n; j++) {
-          if (Math.abs(path[j][1] - c[1]) > 0.0001) continue;
-          var d = cv.distanceTo(pts[j]);
-          if (d < bd) { bd = d; best = j; }
-        }
-        if (best < 0) continue;
-        if (seg[best] < 25 || total - seg[best] < 10) continue; // skip start and finish
-        var inB = routeDir(best, -1), outB = routeDir(best, 1);
-        [-1, 1].forEach(function (dir) {
-          var acc = 0, w = v, stub = [c], ref = null;
-          while (w + dir >= 0 && w + dir < line.length && acc < 32) {
-            var a = LL(line[w]), b = LL(line[w + dir]);
-            acc += a.distanceTo(b); w += dir; stub.push(line[w]);
-            if (!ref && acc >= 8) ref = line[w];
-          }
-          if (acc < 12) return;
-          if (!ref) ref = stub[stub.length - 1];
-          var br = bearing(cv, LL(ref));
-          if ((inB !== null && angDiff(br, inB) < 35) || (outB !== null && angDiff(br, outB) < 35)) return;
-          // ignore stubs that run along the route itself
-          var end = LL(stub[stub.length - 1]), near = false;
-          for (var q = 0; q < n; q++) { if (end.distanceTo(pts[q]) < 10) { near = true; break; } }
-          if (near) return;
-          var key = best + ":" + Math.round(br / 20);
-          if (seen[key]) return; seen[key] = 1;
-          out.push({ type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: stub } });
-          var mid = stub[Math.min(stub.length - 1, Math.max(1, Math.round(stub.length * 0.75)))];
-          out.push({ type: "Feature", properties: {}, geometry: { type: "Point", coordinates: mid } });
-        });
-      }
-    });
-  });
-  map.getSource("wrong").setData({ type: "FeatureCollection", features: out });
-  map._wrongDone = true;
-}

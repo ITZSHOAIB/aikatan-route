@@ -3,7 +3,7 @@
 A public guest map drawn with MapLibre GL JS on free OpenFreeMap vector tiles (OpenStreetMap data), with the fixed route, and a button that opens the same route in Google Maps.
 
 - `index.html`: the page guests see after scanning the QR code. Map, directions, Start navigation button.
-- `print.html`: the A4 printable sheet with the map and a QR code. Open it in a browser, wait for "Map ready", then press Print and save as PDF or print.
+- `print.html`: the printable wedding-card insert (A5, or A4 with the button at the top) with the map and a QR code. Open it in a browser, wait for "Map ready", then press Print and save as PDF or print.
 - `map.js` and `style.css`: map styling and stop markers.
 - `route.js`: all route data (stops, steps, road path, Google Maps link). Edit only this file if the route changes.
 
