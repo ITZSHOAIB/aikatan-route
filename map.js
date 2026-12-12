@@ -84,10 +84,10 @@ window.drawRoute = function (map, opts) {
   var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
   var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", localScript]];
   map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
-    layout: { "icon-image": icon, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7 * tk, 17, 1 * tk],
+    layout: { "icon-image": icon, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.55 * tk, 17, 0.8 * tk],
       "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
       "text-variable-anchor": ["left", "right", "top-left", "top-right", "bottom-left", "bottom-right"], "text-radial-offset": 0.75, "text-justify": "auto", "text-max-width": 8,
-      "text-padding": 2, "icon-padding": 0, "text-optional": false, "icon-optional": false, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
+      "text-padding": 2, "text-optional": false, "icon-optional": false, "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
 
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
