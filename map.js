@@ -1,6 +1,6 @@
 // Shared MapLibre drawing for the guest page and the print sheet.
-// Base map: OpenFreeMap "liberty" (free, no key, shows shops and places), data from OpenStreetMap.
-window.MAP_STYLE = "https://tiles.openfreemap.org/styles/liberty";
+// Base map: OpenFreeMap "positron" (free, no key, clean and muted), data from OpenStreetMap.
+window.MAP_STYLE = "https://tiles.openfreemap.org/styles/positron";
 
 var LL = function (c) { return new maplibregl.LngLat(c[0], c[1]); };
 var bearing = function (a, b) {
@@ -69,7 +69,7 @@ window.drawRoute = function (map, opts) {
   map.getStyle().layers.forEach(function (l) {
     var sl = l["source-layer"] || "", id = l.id;
     try {
-      if (l.type === "background") map.setPaintProperty(id, "background-color", "#efe8da");
+      if (l.type === "background") map.setPaintProperty(id, "background-color", "#faf6ee");
       else if (l.type === "fill" && /water/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#d3e1e6");
       else if (l.type === "fill" && /building/.test(id + sl)) { map.setPaintProperty(id, "fill-color", "#efe3cf"); map.setPaintProperty(id, "fill-outline-color", "#e2d2b6"); }
       else if (l.type === "fill" && /park|grass|wood|forest|landcover|landuse/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#e6ead3");
@@ -118,13 +118,6 @@ window.drawRoute = function (map, opts) {
     g.strokeStyle = "#f3d27a"; g.lineWidth = s * .13; path(); g.stroke();
   }, 64), { pixelRatio: 2 });
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
-  // Soft bright band along the route so nearby streets stand out and the rest fades back.
-  var firstRoad = (map.getStyle().layers.find(function (l) { return l["source-layer"] === "transportation"; }) || {}).id;
-  var mpp = 156543.03 * Math.cos(22.48 * Math.PI / 180); // metres per pixel at zoom 0
-  map.addLayer({ id: "route-band", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
-    paint: { "line-color": "#ffffff", "line-opacity": 0.85, "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 10, 60 / mpp * 1024, 20, 60 / mpp * 1048576],
-      "line-width": ["interpolate", ["exponential", 2], ["zoom"], 10, 320 / mpp * 1024, 20, 320 / mpp * 1048576] } }, firstRoad);
-
   map.addLayer({ id: "route-glow", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#b8862b", "line-opacity": 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 14 * k, 18, 34 * k] } });
   map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
