@@ -2,13 +2,11 @@
 .stop{display:flex;align-items:center;gap:8px;font-family:"Jost",system-ui,sans-serif;pointer-events:none}
 .stop.l{flex-direction:row-reverse}
 .stop b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#141a1c;color:#fff;font-size:17px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
-.stop.turn b{background:#0e4f52}
-.stop.end b{background:#141a1c;width:42px;height:42px;font-size:19px}
+.stop.end b{background:#0e4f52;width:42px;height:42px;font-size:19px}
 .stop span{display:flex;flex-direction:column;background:#fff;border-radius:8px;padding:5px 9px;box-shadow:0 1px 5px rgba(0,0,0,.25);line-height:1.15;white-space:nowrap}
 .stop.l span{text-align:right}
 .stop strong{font-size:15px;color:#141a1c}
 .stop em{font-style:normal;font-size:13px;font-weight:600;color:#c2410c}
-.stop.turn span{background:#0e4f52}.stop.turn strong,.stop.turn em{color:#fff}
-.stop.end span{background:#141a1c}.stop.end strong,.stop.end em{color:#fff}
+.stop.end span{background:#0e4f52}.stop.end strong,.stop.end em{color:#fff}
 .maplibregl-ctrl-attrib{font-size:11px}
 .stepnum{width:30px;height:30px;border-radius:50%;background:#fff;color:#141a1c;border:3px solid #141a1c;display:grid;place-items:center;font:700 15px "Jost",system-ui,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none}

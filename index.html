@@ -8,7 +8,7 @@
 <meta name="description" content="Map and directions from Mahanayak Uttam Kumar Statue to Aikatan, SBI Housing Community Center.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121224">
+<link rel="stylesheet" href="style.css?v=202612121225">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -89,8 +89,8 @@ li svg{opacity:.45}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="route.js?v=202612121224"></script>
-<script src="map.js?v=202612121224"></script>
+<script src="route.js?v=202612121225"></script>
+<script src="map.js?v=202612121225"></script>
 <script>
 {
 const R=window.ROUTE,$=id=>document.getElementById(id);
@@ -99,7 +99,7 @@ $('go').href=R.googleMaps;
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2600)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'e':s.mark==='C'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(s.text)}${s.dist?`<small>Drive ${esc(s.dist)}</small>`:''}</span></button></li>`).join('');
+$('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(s.text)}${s.dist?`<small>Drive ${esc(s.dist)}</small>`:''}</span></button></li>`).join('');
 
 const wide=()=>innerWidth>=900;
 const pad=()=>{
