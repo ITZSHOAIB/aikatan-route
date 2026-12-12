@@ -86,6 +86,7 @@ h1{margin:0;font:700 24pt/1.05 "Cinzel",serif;color:#b8143a;letter-spacing:.02em
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/html-to-image@1.11.11/dist/html-to-image.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/html2canvas@1.4.1/dist/html2canvas.min.js"></script>
 <script src="route.js?v=202612122054"></script>
 <script src="map.js?v=202612122054"></script>
@@ -107,22 +108,34 @@ const map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds
 let ready=false;
 map.on('load',()=>{drawRoute(map,{scale:1,text:1.4});requestAnimationFrame(()=>fitWithLabels(map,{top:60,bottom:60,left:56,right:56}))});
 map.on('idle',()=>{ready=true;st.textContent='Map ready · QR opens '+target});
-// Save the whole A4 sheet as a high-resolution PNG (about 3175 x 4490 px, ~380 dpi).
+// Save the whole A4 sheet as a sharp, high-resolution PNG.
 const imgBtn=document.getElementById('img');
-const whenReady=()=>new Promise(r=>{if(ready)r();else map.once('idle',()=>setTimeout(r,300))});
+const isSafari=/^((?!chrome|android).)*safari/i.test(navigator.userAgent);
+const SCALE=isSafari?4:5;                          // ~4000 x 5600 px (Safari ~3200 x 4500)
+const idle=()=>new Promise(r=>map.once('idle',()=>setTimeout(r,250)));
 imgBtn.addEventListener('click',async()=>{
-  imgBtn.disabled=true;const old=st.textContent;st.textContent='Preparing image\u2026';
-  const qrBox=document.getElementById('qr'),svg=qrBox.innerHTML;
+  imgBtn.disabled=true;const old=st.textContent;st.textContent='Preparing a high-resolution image\u2026';
+  const qrBox=document.getElementById('qr'),svg=qrBox.innerHTML,pr=map.getPixelRatio();
+  const sheet=document.querySelector('.sheet');
   try{
-    await whenReady();if(document.fonts)await document.fonts.ready;
-    qrBox.innerHTML='<img alt="" style="width:40mm;height:40mm;display:block;image-rendering:pixelated" src="'+q.createDataURL(12,0)+'">';
-    const canvas=await html2canvas(document.querySelector('.sheet'),{scale:4,useCORS:true,backgroundColor:'#f6efe0',logging:false});
-    const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    if(!ready)await idle();
+    if(document.fonts)await document.fonts.ready;
+    // redraw the map at export resolution
+    map.setPixelRatio(SCALE);map.triggerRepaint();await idle();
+    qrBox.innerHTML='<img alt="" style="width:28mm;height:28mm;display:block;image-rendering:pixelated" src="'+q.createDataURL(16,0)+'">';
+    let blob=null;
+    try{
+      blob=await htmlToImage.toBlob(sheet,{pixelRatio:SCALE,backgroundColor:'#f6efe0',cacheBust:false});
+    }catch(e){blob=null}
+    if(!blob){
+      const canvas=await html2canvas(sheet,{scale:SCALE,useCORS:true,backgroundColor:'#f6efe0',logging:false});
+      blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
+    }
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Route-to-Aikatan-A4.png';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
     st.textContent='Image saved';
   }catch(e){st.textContent='Could not create the image. Try again, or use Print \u2192 Save as PDF.';}
-  finally{qrBox.innerHTML=svg;imgBtn.disabled=false;setTimeout(()=>{if(st.textContent==='Image saved')st.textContent=old},3000)}
+  finally{qrBox.innerHTML=svg;map.setPixelRatio(pr);imgBtn.disabled=false;setTimeout(()=>{if(st.textContent==='Image saved')st.textContent=old},3000)}
 });
 document.getElementById('pr').addEventListener('click',()=>{
   if(ready)window.print();else{st.textContent='Waiting for the map…';map.once('idle',()=>setTimeout(()=>window.print(),300))}
