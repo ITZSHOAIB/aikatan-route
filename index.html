@@ -8,7 +8,7 @@
 <meta name="description" content="Map and directions from Mahanayak Uttam Kumar Statue to Aikatan, SBI Housing Community Center.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121227">
+<link rel="stylesheet" href="style.css?v=202612121231">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -89,8 +89,8 @@ li svg{opacity:.45}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="route.js?v=202612121227"></script>
-<script src="map.js?v=202612121227"></script>
+<script src="route.js?v=202612121231"></script>
+<script src="map.js?v=202612121231"></script>
 <script>
 {
 const R=window.ROUTE,$=id=>document.getElementById(id);
@@ -103,7 +103,7 @@ $('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i
 
 const wide=()=>innerWidth>=900;
 const pad=()=>{
-  const n=innerWidth<420,side=n?95:140;
+  const side=24;
   if(wide())return{top:60,bottom:60,left:380+32+side,right:side};
   return{top:40,bottom:sheet.getBoundingClientRect().height+30,left:side,right:side};
 };
@@ -123,9 +123,9 @@ try{
 }catch(e){msg.textContent='The map could not open on this phone. Tap Start navigation to use Google Maps.';}
 if(map){
   map.touchZoomRotate.disableRotation();
-  map.on('load',()=>{msg.classList.add('gone');drawRoute(map)});
+  map.on('load',()=>{msg.classList.add('gone');drawRoute(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))});
   map.on('error',e=>{if(!map.loaded())msg.textContent='The map could not load. Check your internet, or tap Start navigation.'});
-  const fit=()=>map.fitBounds(routeBounds(),{padding:pad(),duration:700});
+  const fit=()=>fitWithLabels(map,pad());
   $('fit').onclick=fit;
   const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showAccuracyCircle:true,fitBoundsOptions:{maxZoom:17}});
   map.addControl(geo,'top-right');

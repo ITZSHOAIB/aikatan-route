@@ -137,3 +137,21 @@ window.drawStepBadges = function (map) {
     new maplibregl.Marker({ element: el }).setLngLat(window.pointAlong(R.path, s.focus.m)).addTo(map);
   });
 };
+
+// Fit the route so every stop label and badge sits fully inside the map.
+window.fitWithLabels = function (map, pad) {
+  var p = { top: pad.top, bottom: pad.bottom, left: pad.left, right: pad.right };
+  map.fitBounds(window.routeBounds(), { padding: p, duration: 0 });
+  for (var n = 0; n < 4; n++) {
+    var box = map.getContainer().getBoundingClientRect(), m = 10, L = 0, R = 0, T = 0, B = 0;
+    map.getContainer().querySelectorAll(".stop span, .stop b, .stepnum, .turn-call").forEach(function (el) {
+      var r = el.getBoundingClientRect();
+      L = Math.max(L, box.left + m - r.left); R = Math.max(R, r.right - (box.right - m));
+      T = Math.max(T, box.top + m - r.top); B = Math.max(B, r.bottom - (box.bottom - m));
+    });
+    if (L <= 0 && R <= 0 && T <= 0 && B <= 0) break;
+    p.left += Math.max(0, L); p.right += Math.max(0, R); p.top += Math.max(0, T); p.bottom += Math.max(0, B);
+    map.fitBounds(window.routeBounds(), { padding: p, duration: 0 });
+  }
+  return p;
+};

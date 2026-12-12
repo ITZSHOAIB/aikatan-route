@@ -6,7 +6,7 @@
 <title>Route to Aikatan (print)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121227">
+<link rel="stylesheet" href="style.css?v=202612121231">
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -61,8 +61,8 @@ h1{margin:0;font:700 28pt/1 "Cormorant Garamond",serif;color:#7a1325}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="route.js?v=202612121227"></script>
-<script src="map.js?v=202612121227"></script>
+<script src="route.js?v=202612121231"></script>
+<script src="map.js?v=202612121231"></script>
 <script>
 {
 const R=window.ROUTE,st=document.getElementById('st');
@@ -76,10 +76,10 @@ document.getElementById('steps').innerHTML=R.steps.map((s,i)=>{
   const row=`<div class="st${end?' key':''}"><i class="${cls}">${esc(s.mark)}</i><p>${esc(s.short||s.text)}</p></div>`;
   return row+(i<R.steps.length-1?`<div class="seg">${chev}<span>${esc(s.dist||'')}</span></div>`:'');
 }).join('');
-const map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:{top:50,bottom:50,left:170,right:170}},
+const map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:{top:40,bottom:40,left:170,right:170}},
   interactive:false,attributionControl:{compact:false},preserveDrawingBuffer:true,pixelRatio:Math.max(window.devicePixelRatio||1,3),fadeDuration:0});
 let ready=false;
-map.on('load',()=>drawRoute(map,{scale:1,text:1.4}));
+map.on('load',()=>{drawRoute(map,{scale:1,text:1.4});requestAnimationFrame(()=>fitWithLabels(map,{top:40,bottom:40,left:40,right:40}))});
 map.on('idle',()=>{ready=true;st.textContent='Map ready · QR opens '+target});
 document.getElementById('pr').addEventListener('click',()=>{
   if(ready)window.print();else{st.textContent='Waiting for the map…';map.once('idle',()=>setTimeout(()=>window.print(),300))}
