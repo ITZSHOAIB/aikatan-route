@@ -6,7 +6,7 @@
 <title>Route to Aikatan (print)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121249">
+<link rel="stylesheet" href="style.css?v=202612121259">
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -48,7 +48,7 @@ h1{margin:0;font:700 28pt/1 "Cormorant Garamond",serif;color:#7a1325}
 </style>
 </head>
 <body>
-<div class="bar"><span id="st">Loading map&hellip;</span><a href="print-arch.html" style="color:#f3e6cf">Arch</a><a href="print-landscape.html" style="color:#f3e6cf">Landscape</a><a href="print-cards.html" style="color:#f3e6cf">Two cards</a><button id="pr" type="button">Print</button></div>
+<div class="bar"><span id="st">Loading map&hellip;</span><a href="print-arch.html" style="color:#f3e6cf">Arch</a><a href="print-landscape.html" style="color:#f3e6cf">Landscape</a><a href="print-cards.html" style="color:#f3e6cf">Two cards</a><a href="print-a5.html" style="color:#f3e6cf">Two A5 classic</a><button id="pr" type="button">Print</button></div>
 <div class="sheet">
 <div class="main">
 <div class="frame"><div id="map"></div><div class="north"><svg width="13" height="17" viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18Z" fill="#141a1c"/></svg>N</div></div>
@@ -61,8 +61,8 @@ h1{margin:0;font:700 28pt/1 "Cormorant Garamond",serif;color:#7a1325}
 </div>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="route.js?v=202612121249"></script>
-<script src="map.js?v=202612121249"></script>
+<script src="route.js?v=202612121259"></script>
+<script src="map.js?v=202612121259"></script>
 <script>
 {
 const R=window.ROUTE,st=document.getElementById('st');
