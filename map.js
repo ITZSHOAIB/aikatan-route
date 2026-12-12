@@ -72,9 +72,9 @@ window.drawRoute = function (map, opts) {
   var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
   var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", ["within", nearStops(R.stops, 55)]], ["!", localScript]];
   map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
-    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5 * k * tk, 17, 5.5 * k * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
+    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5 * tk, 17, 5.5 * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
   map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
-    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * k * tk, 17, 13 * k * tk],
+    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
       "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.6, "text-justify": "auto", "text-max-width": 8,
       "text-padding": 2, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
