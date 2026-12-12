@@ -6,7 +6,7 @@
 <title>Route to Aikatan (two A5 cards)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@600;700&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121307">
+<link rel="stylesheet" href="style.css?v=202612121308">
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
@@ -18,37 +18,22 @@ body{margin:0;background:#3b2a24;font:10pt/1.3 "Alegreya Sans",system-ui,sans-se
 
 .card{position:relative;background:#f6efe0;padding:12.5mm 13mm 12.5mm;display:flex;flex-direction:column;overflow:hidden;min-height:0}
 .card>.border{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
-.main{position:relative;z-index:1;flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 54mm;gap:8mm}
-
-.frame{position:relative;border:.5mm solid #86161f;border-radius:1.5mm;overflow:hidden}
+.main{position:relative;z-index:1;flex:1;min-height:0;display:flex;flex-direction:column;gap:2.5mm}
+.frame{flex:1;position:relative;border:.5mm solid #86161f;border-radius:1.5mm;overflow:hidden}
 .frame>.m{position:absolute;inset:0}
-.north{position:absolute;top:2.5mm;right:2.5mm;z-index:2;width:8.5mm;height:11mm;background:#fff;border-radius:1.5mm;display:grid;place-items:center;font:600 7.5pt "Jost",sans-serif;color:#141a1c;box-shadow:0 .3mm 1mm rgba(0,0,0,.3)}
+.north{position:absolute;top:2.5mm;right:2.5mm;z-index:2;width:10mm;height:10mm;background:#fff;border-radius:50%;display:grid;place-items:center;box-shadow:0 .3mm 1mm rgba(0,0,0,.3)}
+.north::after{content:"North";position:absolute;top:100%;margin-top:.8mm;font:700 7pt "Jost",sans-serif;color:#141a1c;background:#fff;border-radius:1mm;padding:0 1.2mm}
 .frame .stop span{padding:5px 9px}.frame .stop strong{font-size:15px}.frame .stop em{font-size:13px}
 .frame .stop b{width:36px;height:36px;font-size:17px}.frame .stop.end b{width:42px;height:42px;font-size:19px}
 .frame .stepnum{width:30px;height:30px;font-size:15px}
-.frame .maplibregl-ctrl-attrib{font-size:8px}
-
-.side{display:flex;flex-direction:column;min-height:0}
-.side h1{margin:0;font:700 14.5pt/1.1 "Cinzel",serif;color:#b8143a;letter-spacing:.02em}
-.side .sub{margin:1.2mm 0 0;font:italic 400 9.5pt/1.3 "Alegreya Sans",sans-serif;color:#b8143a}
-.side h2{margin:6mm 0 3mm;font:700 9pt "Cinzel",serif;color:#86161f;letter-spacing:.06em;padding-top:0}
-.steps{flex:1;position:relative;display:flex;flex-direction:column}
-.steps::before{content:"";position:absolute;left:3.4mm;top:4mm;bottom:4.5mm;width:1.1mm;border-radius:1mm;background:#e8452c}
-.st{position:relative;display:grid;grid-template-columns:8mm minmax(0,1fr);gap:2.5mm;align-items:center}
-.st i{width:8mm;height:8mm;border-radius:50%;display:grid;place-items:center;font:700 10.5pt "Jost",sans-serif;font-style:normal;background:#fff;color:#141a1c;border:.6mm solid #141a1c;box-shadow:0 0 0 .7mm #f6efe0}
-.st i.k{background:#141a1c;color:#fff}
-.st i.t{background:#0e4f52;border-color:#0e4f52;color:#fff;width:9.5mm;height:9.5mm;margin-left:-.75mm;font-size:11.5pt}
-.st p{margin:0;font:500 10.5pt/1.2 "Alegreya Sans",sans-serif;color:#3a1a14}
-.st.key p{font-weight:700;color:#0e4f52}
-.seg{flex:1;min-height:4mm;position:relative;display:flex;align-items:center;padding-left:10.5mm}
-.seg svg{position:absolute;left:2.6mm;top:50%;transform:translateY(-50%)}
-.seg span{font:500 9pt "Alegreya Sans",sans-serif;color:#c2410c}
-
-.qrbox{display:flex;align-items:center;gap:3mm;margin-top:5mm;padding-top:0}
-.qrbox .q{flex:none}
-.qrbox .q svg{width:17mm;height:17mm;display:block}
-.qrbox p{margin:0;font:700 9pt/1.2 "Cinzel",serif;color:#b8143a}
-.qrbox small{display:block;margin-top:.8mm;font:italic 400 8.5pt/1.25 "Alegreya Sans",sans-serif;color:#86161f}
+.frame .maplibregl-ctrl-attrib{font-size:7px}
+.strip{display:flex;align-items:center;justify-content:space-between;gap:5mm}
+.strip h1{margin:0;font:700 14pt/1.1 "Cinzel",serif;color:#b8143a;letter-spacing:.02em}
+.strip .sub{margin:.6mm 0 0;font:italic 400 9.5pt/1.25 "Alegreya Sans",sans-serif;color:#b8143a}
+.qrbox{flex:none;display:flex;align-items:center;gap:2.5mm}
+.qrbox .q svg{width:15mm;height:15mm;display:block}
+.qrbox p{margin:0;text-align:right;font:700 8.5pt/1.2 "Cinzel",serif;color:#b8143a}
+.qrbox small{display:block;margin-top:.6mm;font:italic 400 8pt/1.2 "Alegreya Sans",sans-serif;color:#86161f;letter-spacing:0}
 @media print{body{background:#fff}.bar{display:none}.sheet{margin:0}}
 </style>
 </head>
@@ -82,37 +67,32 @@ body{margin:0;background:#3b2a24;font:10pt/1.3 "Alegreya Sans",system-ui,sans-se
 <rect x="8.75" y="8.75" width="192.5" height="131" fill="#f6efe0"/>
 </svg>
 <div class="main">
-<div class="frame"><div class="m"></div><div class="north"><svg width="11" height="14" viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18Z" fill="#141a1c"/></svg>N</div></div>
-<div class="side">
-<h1>&ldquo;Aikatan&rdquo;</h1>
-<p class="sub">SBI Housing Community Center<br>from Mahanayak Uttam Kumar Statue &middot; 3.4 km</p>
-<h2>Directions</h2>
-<div class="steps"></div>
-<div class="qrbox"><div class="q"></div><p>Scan for live directions<small>The latest route is always here</small></p></div>
+<div class="frame"><div class="m"></div><div class="north"><svg class="na" width="12" height="15" viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18Z" fill="#141a1c"/></svg></div></div>
+<div class="strip">
+<div><h1>Route to &ldquo;Aikatan&rdquo;</h1><p class="sub">SBI Housing Community Center &middot; from Mahanayak Uttam Kumar Statue &middot; 3.4 km</p></div>
+<div class="qrbox"><p>Scan for live directions<small>The latest route is always here</small></p><div class="q"></div></div>
 </div>
 </div>
 </div>
 </template>
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
 <script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
-<script src="route.js?v=202612121307"></script>
-<script src="map.js?v=202612121307"></script>
+<script src="route.js?v=202612121308"></script>
+<script src="map.js?v=202612121308"></script>
 <script>
 {
 const R=window.ROUTE,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
-const chev='<svg width="9" height="9" viewBox="0 0 12 12" fill="none" stroke="#fff" stroke-width="2.8" stroke-linecap="round" stroke-linejoin="round"><path d="M2.5 4.5 6 8l3.5-3.5"/></svg>';
-const steps=R.steps.map((s,i)=>{
-  const end=s.mark==='D',cls=end?'t':/[A-Z]/.test(s.mark)?'k':'';
-  const row=`<div class="st${end?' key':''}"><i class="${cls}">${esc(s.mark)}</i><p>${esc(s.short||s.text)}</p></div>`;
-  return row+(i<R.steps.length-1?`<div class="seg">${chev}<span>${esc(s.dist||'')}</span></div>`:'');
-}).join('');
+// Turn the map so the route's long side runs across the card (A to Masjid More axis).
+const A=R.stops[0].at,C=R.stops[2].at;
+const axis=Math.atan2((C[1]-A[1])*Math.cos(A[0]*Math.PI/180),C[0]-A[0])*180/Math.PI;
+const bearing=Math.round(((axis-90)%360+360)%360); // start on the left, Masjid More on the right
 const sheet=document.getElementById('sheet'),tpl=document.getElementById('tpl'),maps=[];
 for(let n=0;n<2;n++){
   const card=tpl.content.firstElementChild.cloneNode(true);
   sheet.appendChild(card);
-  card.querySelector('.steps').innerHTML=steps;
+  card.querySelector('.na').style.transform='rotate('+(-bearing)+'deg)';
   printQR(card.querySelector('.q'));
-  maps.push(printMap(card.querySelector('.m'),{text:1.25,pad:{top:34,bottom:30,left:30,right:30}}));
+  maps.push(printMap(card.querySelector('.m'),{bearing:bearing,scale:1.45,text:1.3,pad:{top:30,bottom:26,left:30,right:60}}));
 }
 printReady(maps,document.getElementById('st'),document.getElementById('pr'));
 }
