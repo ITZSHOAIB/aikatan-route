@@ -8,7 +8,7 @@
 <meta name="description" content="Map and directions from Mahanayak Uttam Kumar Statue to Aikatan, SBI Housing Community Center.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
 <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121216">
+<link rel="stylesheet" href="style.css?v=202612121219">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
@@ -43,9 +43,9 @@ button{font:inherit;color:inherit}
 ol{list-style:none;margin:0;padding:0}
 li button{color:#4a0b16;width:100%;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:12px 0;border:0;border-bottom:1px solid #eadcc0;background:none;text-align:left;font-size:17px;cursor:pointer}
 li button:active{background:#f6ecd8}
-li i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:600;background:#f3e6c8;font-family:"Cormorant Garamond",serif;font-size:19px}
-li i.k{background:#4a0b16;color:#fff}li i.t{background:#b8862b;color:#fff}li i.e{background:#7a1325;color:#fff}
-li small{display:block;color:#b8862b;font-weight:700;font-size:14px}
+li i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font:600 16px "Jost",sans-serif;background:#fff;color:#141a1c;border:3px solid #141a1c}
+li i.k{background:#141a1c;color:#fff}li i.t{background:#0e4f52;border-color:#0e4f52;color:#fff}li i.e{background:#141a1c;color:#fff}
+li small{display:block;color:#c2410c;font-weight:700;font-size:14px}
 li svg{opacity:.45}
 .toast{position:fixed;z-index:9;left:50%;top:calc(env(safe-area-inset-top) + 80px);transform:translateX(-50%);background:#4a0b16;color:#fff;padding:10px 16px;border-radius:12px;font-size:15px;opacity:0;pointer-events:none;transition:opacity .2s;max-width:90vw;text-align:center}
 .toast.show{opacity:1}
@@ -89,8 +89,8 @@ li svg{opacity:.45}
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="route.js?v=202612121216"></script>
-<script src="map.js?v=202612121216"></script>
+<script src="route.js?v=202612121219"></script>
+<script src="map.js?v=202612121219"></script>
 <script>
 {
 const R=window.ROUTE,$=id=>document.getElementById(id);
@@ -99,7 +99,7 @@ $('go').href=R.googleMaps;
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2600)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'e':s.mark==='C'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(s.text)}${s.dist?`<small>${esc(s.dist)}</small>`:''}</span></button></li>`).join('');
+$('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'e':s.mark==='C'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(s.text)}${s.dist?`<small>Drive ${esc(s.dist)}</small>`:''}</span></button></li>`).join('');
 
 const wide=()=>innerWidth>=900;
 const pad=()=>{
@@ -136,11 +136,11 @@ if(map){
   $('ol').addEventListener('click',e=>{
     const b=e.target.closest('button[data-i]');if(!b)return;
     const f=R.steps[+b.dataset.i].focus||{};let p=null;
-    if(f.stop){const s=R.stops.find(x=>x.key===f.stop);if(s)p=[s.at[1],s.at[0]]}
+    let off=[0,0];if(f.stop){const s=R.stops.find(x=>x.key===f.stop);if(s){p=[s.at[1],s.at[0]];off=[s.label==='left'?70:-70,0]}}
     else if(f.m!==undefined)p=pointAlong(R.path,f.m);
     if(!p)return;
     if(!wide())setOpen(false);
-    requestAnimationFrame(()=>map.flyTo({center:p,zoom:17.3,padding:pad(),duration:900}));
+    requestAnimationFrame(()=>map.flyTo({center:p,zoom:17,padding:pad(),offset:off,duration:900}));
   });
   let rt;addEventListener('resize',()=>{clearTimeout(rt);rt=setTimeout(()=>map.resize(),150)});
 }
