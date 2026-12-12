@@ -48,6 +48,19 @@ function canvasImage(draw, s) {
   return { width: s, height: s, data: g.getImageData(0, 0, s, s).data };
 }
 
+// Area within ~150 m of the route, as small squares (used to show names only near the route).
+function corridor(path) {
+  var polys = [], last = null;
+  path.forEach(function (c, i) {
+    var p = LL(c);
+    if (last && p.distanceTo(last) < 60 && i < path.length - 1) return;
+    last = p;
+    var dy = 0.00135, dx = dy / Math.cos(c[1] * Math.PI / 180);
+    polys.push([[[c[0] - dx, c[1] - dy], [c[0] + dx, c[1] - dy], [c[0] + dx, c[1] + dy], [c[0] - dx, c[1] + dy], [c[0] - dx, c[1] - dy]]]);
+  });
+  return { type: "MultiPolygon", coordinates: polys };
+}
+
 window.drawRoute = function (map, opts) {
   opts = opts || {};
   var R = window.ROUTE, k = opts.scale || 1;
@@ -56,7 +69,7 @@ window.drawRoute = function (map, opts) {
   map.getStyle().layers.forEach(function (l) {
     var sl = l["source-layer"] || "", id = l.id;
     try {
-      if (l.type === "background") map.setPaintProperty(id, "background-color", "#fbf5ea");
+      if (l.type === "background") map.setPaintProperty(id, "background-color", "#efe8da");
       else if (l.type === "fill" && /water/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#d3e1e6");
       else if (l.type === "fill" && /building/.test(id + sl)) { map.setPaintProperty(id, "fill-color", "#efe3cf"); map.setPaintProperty(id, "fill-outline-color", "#e2d2b6"); }
       else if (l.type === "fill" && /park|grass|wood|forest|landcover|landuse/.test(id + sl)) map.setPaintProperty(id, "fill-color", "#e6ead3");
@@ -68,7 +81,7 @@ window.drawRoute = function (map, opts) {
 
   // Show every named place in the map data (the default style hides most of them),
   // and make shop, place and street names easy to read.
-  var poiDone = false;
+  var near = corridor(R.path), poiDone = false;
   map.getStyle().layers.forEach(function (l) {
     if (l.type !== "symbol") return;
     try {
@@ -77,7 +90,7 @@ window.drawRoute = function (map, opts) {
         if (poiDone) { map.setLayoutProperty(l.id, "visibility", "none"); return; }
         poiDone = true;
         map.setLayerZoomRange(l.id, 14, 24);
-        map.setFilter(l.id, ["all", ["==", ["geometry-type"], "Point"], ["has", "name"]]);
+        map.setFilter(l.id, ["all", ["==", ["geometry-type"], "Point"], ["has", "name"], ["within", near]]);
         map.setLayoutProperty(l.id, "symbol-sort-key", ["coalesce", ["get", "rank"], 30]);
         map.setLayoutProperty(l.id, "text-size", ["interpolate", ["linear"], ["zoom"], 14, 11.5 * k, 17, 14 * k]);
         map.setLayoutProperty(l.id, "text-max-width", 8);
@@ -105,6 +118,13 @@ window.drawRoute = function (map, opts) {
     g.strokeStyle = "#f3d27a"; g.lineWidth = s * .13; path(); g.stroke();
   }, 64), { pixelRatio: 2 });
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
+  // Soft bright band along the route so nearby streets stand out and the rest fades back.
+  var firstRoad = (map.getStyle().layers.find(function (l) { return l["source-layer"] === "transportation"; }) || {}).id;
+  var mpp = 156543.03 * Math.cos(22.48 * Math.PI / 180); // metres per pixel at zoom 0
+  map.addLayer({ id: "route-band", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
+    paint: { "line-color": "#ffffff", "line-opacity": 0.85, "line-blur": ["interpolate", ["exponential", 2], ["zoom"], 10, 60 / mpp * 1024, 20, 60 / mpp * 1048576],
+      "line-width": ["interpolate", ["exponential", 2], ["zoom"], 10, 320 / mpp * 1024, 20, 320 / mpp * 1048576] } }, firstRoad);
+
   map.addLayer({ id: "route-glow", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#b8862b", "line-opacity": 0.35, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 14 * k, 18, 34 * k] } });
   map.addLayer({ id: "route-casing", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
@@ -112,7 +132,7 @@ window.drawRoute = function (map, opts) {
   map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#7a1325", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 5.5 * k, 18, 13 * k] } });
   map.addLayer({ id: "route-arrows", type: "symbol", source: "route",
-    layout: { "symbol-placement": "line", "symbol-spacing": 55 * k, "icon-image": "route-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.6 * k, 16, 0.85 * k, 18, 1.1 * k], "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
+    layout: { "symbol-placement": "line", "symbol-spacing": 90 * k, "icon-image": "route-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.6 * k, 16, 0.85 * k, 18, 1.1 * k], "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
 
   // Stops: map pins whose tip sits exactly on the route
   R.stops.forEach(function (st) {
