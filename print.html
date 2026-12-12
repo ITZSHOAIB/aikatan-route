@@ -5,57 +5,82 @@
 <meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Route to Aikatan (print)</title>
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
+<link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Alegreya+Sans:ital,wght@0,400;0,500;0,700;1,400;1,500&family=Jost:wght@500;600;700&display=swap" rel="stylesheet">
 <link rel="stylesheet" href="style.css?v=202612122054">
 <style>
 @page{size:A4 portrait;margin:0}
 *{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
-body{margin:0;background:#3b2a24;font:10pt/1.3 "Jost",system-ui,sans-serif;color:#141a1c}
+body{margin:0;background:#3b2a24;font:10.5pt/1.3 "Alegreya Sans",system-ui,sans-serif;color:#3a1a14}
 .bar{position:sticky;top:0;z-index:1000;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px;background:#1f1512;color:#f3e6cf;font-size:14px}
 .bar button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:#b8862b;color:#fff;font:500 16px "Jost",sans-serif;cursor:pointer}
 
-.sheet{width:210mm;height:297mm;margin:12px auto;background:#fffaf0;padding:9mm 9mm 8mm;display:flex;flex-direction:column;gap:5mm;overflow:hidden}
-.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 54mm;gap:8mm}
-.frame{position:relative;border:.8mm solid #b8862b;border-radius:3mm;overflow:hidden}
+.sheet{position:relative;width:210mm;height:297mm;margin:12px auto;background:#f6efe0;padding:11mm 11mm 10mm;display:flex;flex-direction:column;gap:5mm;overflow:hidden}
+.sheet>.border{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none}
+.main,footer{position:relative;z-index:1}
+.main{flex:1;min-height:0;display:grid;grid-template-columns:minmax(0,1fr) 56mm;gap:8mm}
+.frame{position:relative;border:.5mm solid #86161f;border-radius:1.5mm;overflow:hidden}
 #map{position:absolute;inset:0}
-.frame .stop span{padding:6px 10px}.frame .stop strong{font-size:16px}.frame .stop em{font-size:14px}
-.frame .stop b{width:40px;height:40px;font-size:19px}.frame .stop.end b{width:46px;height:46px;font-size:21px}
-.frame .stepnum{width:34px;height:34px;font-size:17px}
+.frame .stop span{padding:5px 10px}.frame .stop strong{font-size:16px}.frame .stop em{font-size:14px}
+.frame .stop b{width:32px;height:32px;font-size:16px}.frame .stop.end b{width:38px;height:38px;font-size:18px}
+.frame .stepnum{width:28px;height:28px;font-size:14px}
 .frame .maplibregl-ctrl-attrib{font-size:9px}
-.north{position:absolute;top:3.5mm;right:3.5mm;z-index:2;width:10mm;height:13mm;background:#fff;border-radius:2mm;display:grid;place-items:center;font:600 9pt "Jost",sans-serif;box-shadow:0 .3mm 1mm rgba(0,0,0,.3)}
+.north{position:absolute;top:3mm;right:3mm;z-index:2;width:9.5mm;height:12mm;background:#fff;border-radius:1.5mm;display:grid;place-items:center;font:600 8.5pt "Jost",sans-serif;color:#141a1c;box-shadow:0 .3mm 1mm rgba(0,0,0,.3)}
 
 .side{display:flex;flex-direction:column;min-height:0}
-.side h2{margin:0 0 4mm;font:700 16pt/1 "Cormorant Garamond",serif;color:#7a1325}
+.side h2{margin:0 0 4mm;font:700 12pt "Cinzel",serif;color:#86161f;letter-spacing:.06em}
 .steps{flex:1;position:relative;display:flex;flex-direction:column}
-.steps::before{content:"";position:absolute;left:4.1mm;top:5mm;bottom:5.5mm;width:1.3mm;border-radius:1mm;background:#e8452c}
-.st{position:relative;display:grid;grid-template-columns:9.5mm minmax(0,1fr);gap:3mm;align-items:center}
-.st i{width:9.5mm;height:9.5mm;border-radius:50%;display:grid;place-items:center;font:700 12pt "Jost",sans-serif;font-style:normal;background:#fff;color:#141a1c;border:.7mm solid #141a1c;box-shadow:0 0 0 .8mm #fffaf0}
+.steps::before{content:"";position:absolute;left:3.5mm;top:4mm;bottom:4.5mm;width:1.1mm;border-radius:1mm;background:#e8452c}
+.st{position:relative;display:grid;grid-template-columns:8mm minmax(0,1fr);gap:3mm;align-items:center}
+.st i{width:8mm;height:8mm;border-radius:50%;display:grid;place-items:center;font:700 10.5pt "Jost",sans-serif;font-style:normal;background:#fff;color:#141a1c;border:.6mm solid #141a1c;box-shadow:0 0 0 .8mm #f6efe0}
 .st i.k{background:#141a1c;color:#fff}
-.st i.t{background:#0e4f52;border-color:#0e4f52;color:#fff;width:11mm;height:11mm;margin-left:-.75mm;font-size:13pt}
-.st p{margin:0;font-size:11pt;line-height:1.25}
-.st.key p{font-weight:600;color:#0e4f52}
-.seg{flex:1;min-height:12mm;position:relative;display:flex;align-items:center;padding-left:12.5mm}
-.seg svg{position:absolute;left:3.2mm;top:50%;transform:translateY(-50%)}
-.seg span{font-size:10pt;font-weight:600;color:#c2410c}
-footer{display:flex;align-items:center;justify-content:space-between;gap:6mm;border-top:.4mm solid #d8b56a;padding-top:4mm}
-h1{margin:0;font:700 28pt/1 "Cormorant Garamond",serif;color:#7a1325}
-.sub{margin:1.5mm 0 0;font-size:11pt;color:#7b6a55}
+.st i.t{background:#0e4f52;border-color:#0e4f52;color:#fff;width:9mm;height:9mm;margin-left:-.5mm;font-size:11pt}
+.st p{margin:0;font:500 12pt/1.25 "Alegreya Sans",sans-serif;color:#3a1a14}
+.st.key p{font-weight:700;color:#0e4f52}
+.seg{flex:1;min-height:12mm;position:relative;display:flex;align-items:center;padding-left:11mm}
+.seg svg{position:absolute;left:2.6mm;top:50%;transform:translateY(-50%)}
+.seg span{font:500 10.5pt "Alegreya Sans",sans-serif;color:#c2410c}
+footer{display:flex;align-items:center;justify-content:space-between;gap:6mm;padding-top:1mm}
+h1{margin:0;font:700 24pt/1.05 "Cinzel",serif;color:#b8143a;letter-spacing:.02em}
+.sub{margin:1.5mm 0 0;font:italic 400 12pt/1.3 "Alegreya Sans",sans-serif;color:#b8143a}
 .qrbox{flex:none;display:flex;align-items:center;gap:3mm}
 #qr svg{width:28mm;height:28mm;display:block}
-.qrbox p{margin:0;width:44mm;text-align:right;font:600 italic 14pt/1.1 "Cormorant Garamond",serif;color:#7a1325}
-.qrbox small{display:block;margin-top:1.5mm;font:400 9.5pt/1.3 "Jost",sans-serif;font-style:normal;color:#7b6a55}
+.qrbox p{margin:0;width:46mm;text-align:right;font:700 11pt/1.2 "Cinzel",serif;color:#b8143a}
+.qrbox small{display:block;margin-top:1.2mm;font:italic 400 10pt/1.3 "Alegreya Sans",sans-serif;color:#86161f}
 @media print{body{background:#fff}.bar{display:none}.sheet{margin:0}}
 </style>
 </head>
 <body>
 <div class="bar"><span id="st">Loading map&hellip;</span><a href="print-arch.html" style="color:#f3e6cf">Arch</a><a href="print-landscape.html" style="color:#f3e6cf">Landscape</a><a href="print-cards.html" style="color:#f3e6cf">Two cards</a><a href="print-a5.html" style="color:#f3e6cf">Two A5 classic</a><button id="img" type="button" style="background:#fffaf0;color:#4a0b16">Download image</button><button id="pr" type="button">Print</button></div>
 <div class="sheet">
+<svg class="border" viewBox="0 0 210 297" preserveAspectRatio="none" aria-hidden="true">
+<defs>
+<pattern id="bandH" width="3.6" height="2.4" patternUnits="userSpaceOnUse">
+<path d="M0 1.2C.9 .33 .9 .33 1.8 1.2S2.7 2.07 3.6 1.2" fill="none" stroke="#fff" stroke-width=".2"/>
+<circle cx=".9" cy="1.53" r=".3" fill="#fff"/>
+<path d="M2.37 .69h.66M2.37 1.02h.66" stroke="#fff" stroke-width=".14"/>
+</pattern>
+<pattern id="ydot" width=".9" height=".9" patternUnits="userSpaceOnUse"><circle cx=".45" cy=".45" r=".22" fill="#f5d33b"/></pattern>
+</defs>
+<rect width="210" height="297" fill="#c8232c"/>
+<rect x=".8" y=".8" width="208.4" height="295.4" fill="#86161f"/>
+<rect width="208.2" height="2.4" fill="url(#bandH)" transform="translate(.9 .9)"/>
+<rect width="208.2" height="2.4" fill="url(#bandH)" transform="translate(209.1 296.1) rotate(180)"/>
+<rect width="290.4" height="2.4" fill="url(#bandH)" transform="translate(.9 293.7) rotate(-90)"/>
+<rect width="290.4" height="2.4" fill="url(#bandH)" transform="translate(209.1 3.3) rotate(90)"/>
+<rect x="3.4" y="3.4" width="203.2" height="290.2" fill="#c8232c"/>
+<rect x="3.6" y="3.6" width="202.8" height=".9" fill="url(#ydot)"/>
+<rect x="3.6" y="292.5" width="202.8" height=".9" fill="url(#ydot)"/>
+<rect x="3.6" y="4.5" width=".9" height="288" fill="url(#ydot)"/>
+<rect x="205.5" y="4.5" width=".9" height="288" fill="url(#ydot)"/>
+<rect x="4.65" y="4.65" width="200.7" height="287.7" fill="#86161f"/>
+<rect x="4.9" y="4.9" width="200.2" height="287.2" fill="#f6efe0"/>
+</svg>
 <div class="main">
 <div class="frame"><div id="map"></div><div class="north"><svg width="13" height="17" viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18Z" fill="#141a1c"/></svg>N</div></div>
 <div class="side"><h2>Directions</h2><div class="steps" id="steps"></div></div>
 </div>
 <footer>
-<div><h1>Route to Aikatan</h1><p class="sub">SBI Housing Community Center &middot; from Mahanayak Uttam Kumar Statue &middot; 3.4 km</p></div>
+<div><h1>Route to &ldquo;Aikatan&rdquo;</h1><p class="sub">SBI Housing Community Center &middot; from Mahanayak Uttam Kumar Statue &middot; 3.4 km</p></div>
 <div class="qrbox"><p>Scan for live directions<small>If the route changes, the latest one will always be here</small></p><div id="qr"></div></div>
 </footer>
 </div>
@@ -91,7 +116,7 @@ imgBtn.addEventListener('click',async()=>{
   try{
     await whenReady();if(document.fonts)await document.fonts.ready;
     qrBox.innerHTML='<img alt="" style="width:40mm;height:40mm;display:block;image-rendering:pixelated" src="'+q.createDataURL(12,0)+'">';
-    const canvas=await html2canvas(document.querySelector('.sheet'),{scale:4,useCORS:true,backgroundColor:'#fffaf0',logging:false});
+    const canvas=await html2canvas(document.querySelector('.sheet'),{scale:4,useCORS:true,backgroundColor:'#f6efe0',logging:false});
     const blob=await new Promise(r=>canvas.toBlob(r,'image/png'));
     const a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download='Route-to-Aikatan-A4.png';
     document.body.appendChild(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000);
