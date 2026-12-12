@@ -96,17 +96,10 @@ window.drawRoute = function (map, opts) {
 
 
 
-  R.stops.forEach(function (st) {
-    var left = st.label === "left";
-    var el = document.createElement("div");
-    el.className = "stop" + (left ? " l" : "") + (st.end ? " end" : "") + (st.turn ? " turn" : "");
-    var dot = document.createElement("b"); dot.textContent = st.key;
-    var tag = document.createElement("span");
-    var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
-    var nt = document.createElement("em"); nt.textContent = st.note;
-    tag.append(nm, nt); el.append(dot, tag);
-    new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 18 : -18, 0] })
-      .setLngLat([st.at[1], st.at[0]]).addTo(map);
+  map._stops = R.stops.map(function (st) {
+    var s = { st: st, left: st.label === "left", marker: null };
+    placeStop(map, s);
+    return s;
   });
   window.drawStepBadges(map);
 };
@@ -138,20 +131,82 @@ window.drawStepBadges = function (map) {
   });
 };
 
+// Draw (or redraw) one stop with its label on the chosen side.
+function placeStop(map, s) {
+  if (s.marker) s.marker.remove();
+  var st = s.st, left = s.left;
+  var el = document.createElement("div");
+  el.className = "stop" + (left ? " l" : "") + (st.end ? " end" : "") + (st.turn ? " turn" : "");
+  var dot = document.createElement("b"); dot.textContent = st.key;
+  var tag = document.createElement("span");
+  var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
+  var nt = document.createElement("em"); nt.textContent = st.note;
+  tag.append(nm, nt); el.append(dot, tag);
+  s.marker = new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 18 : -18, 0] })
+    .setLngLat([st.at[1], st.at[0]]).addTo(map);
+}
+
 // Fit the route so every stop label and badge sits fully inside the map.
 window.fitWithLabels = function (map, pad) {
-  var p = { top: pad.top, bottom: pad.bottom, left: pad.left, right: pad.right };
-  map.fitBounds(window.routeBounds(), { padding: p, duration: 0 });
+  // The route comes first: fit it tightly, flip labels that would run off the edge,
+  // and only widen the framing if a label cannot fit on either side.
+  var p = { top: pad.top, bottom: pad.bottom, left: pad.left, right: pad.right }, mg = 8;
+  var fit = function () { map.fitBounds(window.routeBounds(), { padding: p, duration: 0, bearing: map.getBearing() }); };
+  var box = function () { return map.getContainer().getBoundingClientRect(); };
+  var over = function (el) {
+    var b = box(), r = el.getBoundingClientRect();
+    return { L: b.left + mg - r.left, R: r.right - (b.right - mg), T: b.top + mg - r.top, B: r.bottom - (b.bottom - mg) };
+  };
+  fit();
+  (map._stops || []).forEach(function (s) {
+    var o = over(s.marker.getElement().querySelector("span"));
+    if ((s.left && o.L > 0) || (!s.left && o.R > 0)) {
+      s.left = !s.left; placeStop(map, s);
+      var o2 = over(s.marker.getElement().querySelector("span"));
+      if ((s.left && o2.L > 0) || (!s.left && o2.R > 0)) {
+        if (Math.max(o2.L, o2.R) > Math.max(o.L, o.R)) { s.left = !s.left; placeStop(map, s); }
+      }
+    }
+  });
   for (var n = 0; n < 4; n++) {
-    var box = map.getContainer().getBoundingClientRect(), m = 10, L = 0, R = 0, T = 0, B = 0;
+    var L = 0, R = 0, T = 0, B = 0;
     map.getContainer().querySelectorAll(".stop span, .stop b, .stepnum, .turn-call").forEach(function (el) {
-      var r = el.getBoundingClientRect();
-      L = Math.max(L, box.left + m - r.left); R = Math.max(R, r.right - (box.right - m));
-      T = Math.max(T, box.top + m - r.top); B = Math.max(B, r.bottom - (box.bottom - m));
+      var o = over(el); L = Math.max(L, o.L); R = Math.max(R, o.R); T = Math.max(T, o.T); B = Math.max(B, o.B);
     });
     if (L <= 0 && R <= 0 && T <= 0 && B <= 0) break;
     p.left += Math.max(0, L); p.right += Math.max(0, R); p.top += Math.max(0, T); p.bottom += Math.max(0, B);
-    map.fitBounds(window.routeBounds(), { padding: p, duration: 0 });
+    fit();
   }
   return p;
+};
+
+// Shared setup for the print layouts.
+window.printMap = function (container, o) {
+  o = o || {};
+  var map = new maplibregl.Map({ container: container, style: window.MAP_STYLE, bounds: window.routeBounds(),
+    fitBoundsOptions: { padding: 80, bearing: o.bearing || 0 }, bearing: o.bearing || 0,
+    interactive: false, attributionControl: { compact: false }, preserveDrawingBuffer: true,
+    pixelRatio: Math.max(window.devicePixelRatio || 1, 3), fadeDuration: 0 });
+  map.on("load", function () {
+    window.drawRoute(map, { scale: o.scale || 1, text: o.text || 1.4 });
+    requestAnimationFrame(function () { window.fitWithLabels(map, o.pad || { top: 36, bottom: 36, left: 36, right: 36 }); });
+  });
+  return map;
+};
+
+window.printQR = function (el, color) {
+  var target = new URLSearchParams(location.search).get("qr") || new URL("./", location.href).href;
+  var q = qrcode(0, "M"); q.addData(target); q.make();
+  el.innerHTML = q.createSvgTag({ cellSize: 4, margin: 0, scalable: true }).replace(/fill="black"|fill="#000000"/g, 'fill="' + (color || "#141a1c") + '"');
+  return target;
+};
+
+window.printReady = function (maps, status, button) {
+  var left = maps.length, done = function () { status.textContent = "Map ready"; };
+  maps.forEach(function (m) { m.once("idle", function () { if (--left <= 0) done(); }); });
+  button.addEventListener("click", function () {
+    if (maps.every(function (m) { return m.loaded(); })) window.print();
+    else { status.textContent = "Waiting for the map\u2026"; var w = maps.length;
+      maps.forEach(function (m) { m.once("idle", function () { if (--w <= 0) setTimeout(function () { window.print(); }, 300); }); }); }
+  });
 };

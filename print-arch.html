@@ -1,0 +1,87 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route to Aikatan (arch invitation)</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,600;0,700;1,600&family=Jost:wght@400;500;600&family=Pinyon+Script&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612121234">
+<style>
+@page{size:A4 portrait;margin:0}
+*{box-sizing:border-box;-webkit-print-color-adjust:exact;print-color-adjust:exact}
+:root{--m:#7a1325;--d:#4a0b16;--g:#b8862b;--g2:#d8b56a;--iv:#fffaf0}
+body{margin:0;background:#3b2a24;font:10.5pt/1.3 "Jost",system-ui,sans-serif;color:#141a1c}
+.bar{position:sticky;top:0;z-index:1000;display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:center;padding:10px;background:#1f1512;color:#f3e6cf;font-size:14px}
+.bar a{color:#f3e6cf}.bar button{min-height:44px;padding:0 20px;border:0;border-radius:999px;background:var(--g);color:#fff;font:500 16px "Jost",sans-serif;cursor:pointer}
+
+.page{width:210mm;height:297mm;margin:12px auto;background:var(--iv);position:relative;padding:14mm 15mm 12mm;display:flex;flex-direction:column;align-items:center;overflow:hidden}
+.page::before{content:"";position:absolute;inset:5mm;border:.7mm solid var(--g);pointer-events:none}
+.page::after{content:"";position:absolute;inset:6.6mm;border:.25mm solid var(--g2);pointer-events:none}
+.cn{position:absolute;width:19mm;height:19mm;z-index:1}
+.cn.tl{top:3.5mm;left:3.5mm}.cn.tr{top:3.5mm;right:3.5mm;transform:scaleX(-1)}.cn.bl{bottom:3.5mm;left:3.5mm;transform:scaleY(-1)}.cn.br{bottom:3.5mm;right:3.5mm;transform:scale(-1,-1)}
+
+.kick{font:400 22pt/1 "Pinyon Script",cursive;color:var(--g)}
+h1{margin:1mm 0 0;font:700 40pt/1 "Cormorant Garamond",serif;color:var(--m)}
+.venue{margin:1.5mm 0 0;font:600 13pt/1.2 "Cormorant Garamond",serif;color:var(--d)}
+.rule{width:70mm;height:4mm;margin:2mm 0 4mm}
+
+.arch{flex:1;width:150mm;position:relative;border:.9mm solid var(--g);border-radius:75mm 75mm 4mm 4mm;overflow:hidden;box-shadow:0 0 0 1.6mm var(--iv),0 0 0 2mm var(--g2)}
+.arch #map{position:absolute;inset:0}
+.north{position:absolute;bottom:4mm;right:4mm;z-index:2;width:10mm;height:13mm;background:#fff;border-radius:2mm;display:grid;place-items:center;font:600 9pt "Jost",sans-serif;box-shadow:0 .3mm 1mm rgba(0,0,0,.3)}
+.from{position:absolute;top:22mm;left:0;right:0;z-index:2;text-align:center;font:600 italic 12pt "Cormorant Garamond",serif;color:var(--d)}
+
+.steps{width:100%;display:grid;grid-template-columns:repeat(5,minmax(0,1fr));margin-top:6mm;position:relative}
+.steps::before{content:"";position:absolute;top:4.6mm;left:10%;right:10%;height:.9mm;background:repeating-linear-gradient(90deg,#e8452c 0 3mm,transparent 3mm 4.5mm)}
+.s{display:flex;flex-direction:column;align-items:center;text-align:center;gap:1.5mm;padding:0 1.5mm;position:relative}
+.s i{width:10mm;height:10mm;border-radius:50%;display:grid;place-items:center;font:700 12pt "Jost",sans-serif;font-style:normal;background:#fff;color:#141a1c;border:.7mm solid #141a1c;box-shadow:0 0 0 1mm var(--iv)}
+.s i.k{background:#141a1c;color:#fff}.s i.t{background:#0e4f52;border-color:#0e4f52;color:#fff}
+.s p{margin:0;font-size:10pt;line-height:1.25}
+.s b{font-size:9pt;color:#c2410c;font-weight:600}
+.s.end p{font-weight:600;color:#0e4f52}
+
+.foot{display:flex;align-items:center;gap:5mm;margin-top:5mm}
+.qr{padding:2mm;background:#fff;border:.5mm solid var(--g);border-radius:3mm}
+#qr svg{width:28mm;height:28mm;display:block}
+.foot p{margin:0;font:600 italic 14pt/1.15 "Cormorant Garamond",serif;color:var(--m);max-width:70mm}
+.foot small{display:block;margin-top:1.2mm;font:400 9.5pt/1.3 "Jost",sans-serif;font-style:normal;color:#7b6a55}
+@media print{body{background:#fff}.bar{display:none}.page{margin:0}}
+</style>
+</head>
+<body>
+<div class="bar"><span id="st">Loading map&hellip;</span><a href="print.html">Classic</a><a href="print-landscape.html">Landscape</a><a href="print-cards.html">Two cards</a><button id="pr" type="button">Print</button></div>
+<div class="page">
+<svg class="cn tl" viewBox="0 0 60 60" fill="none" stroke="#b8862b" stroke-width="1.6" stroke-linecap="round"><path d="M4 56V20Q4 4 20 4h36"/><path d="M12 56V26q0-14 14-14h30"/><path d="M20 20c8-2 14 2 14 9s-6 9-10 6-2-8 3-8"/><circle cx="12" cy="12" r="2.5" fill="#b8862b"/></svg>
+<svg class="cn tr" viewBox="0 0 60 60" fill="none" stroke="#b8862b" stroke-width="1.6" stroke-linecap="round"><path d="M4 56V20Q4 4 20 4h36"/><path d="M12 56V26q0-14 14-14h30"/><path d="M20 20c8-2 14 2 14 9s-6 9-10 6-2-8 3-8"/><circle cx="12" cy="12" r="2.5" fill="#b8862b"/></svg>
+<svg class="cn bl" viewBox="0 0 60 60" fill="none" stroke="#b8862b" stroke-width="1.6" stroke-linecap="round"><path d="M4 56V20Q4 4 20 4h36"/><path d="M12 56V26q0-14 14-14h30"/><path d="M20 20c8-2 14 2 14 9s-6 9-10 6-2-8 3-8"/><circle cx="12" cy="12" r="2.5" fill="#b8862b"/></svg>
+<svg class="cn br" viewBox="0 0 60 60" fill="none" stroke="#b8862b" stroke-width="1.6" stroke-linecap="round"><path d="M4 56V20Q4 4 20 4h36"/><path d="M12 56V26q0-14 14-14h30"/><path d="M20 20c8-2 14 2 14 9s-6 9-10 6-2-8 3-8"/><circle cx="12" cy="12" r="2.5" fill="#b8862b"/></svg>
+
+<div class="kick">Find your way to</div>
+<h1>Aikatan</h1>
+<p class="venue">SBI Housing Community Center</p>
+<svg class="rule" viewBox="0 0 200 10" preserveAspectRatio="none"><path d="M0 5h86M114 5h86" stroke="#d8b56a" stroke-width="1"/><path d="M100 1l4 4-4 4-4-4z" fill="#b8862b"/><circle cx="91" cy="5" r="1.3" fill="#b8862b"/><circle cx="109" cy="5" r="1.3" fill="#b8862b"/></svg>
+
+<div class="arch"><div id="map"></div><div class="from">from Mahanayak Uttam Kumar Statue &middot; 3.4 km</div><div class="north" id="north"><svg width="13" height="17" viewBox="0 0 14 18"><path d="M7 0 14 18 7 13 0 18Z" fill="#141a1c"/></svg>N</div></div>
+
+<div class="steps" id="steps"></div>
+
+<div class="foot">
+<div class="qr"><div id="qr"></div></div>
+<p>Scan for live directions<small>If the route changes, the latest one will always be here</small></p>
+</div>
+</div>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/qrcode-generator@1.4.4/qrcode.js"></script>
+<script src="route.js?v=202612121234"></script>
+<script src="map.js?v=202612121234"></script>
+<script>
+{
+const R=window.ROUTE,esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+printQR(document.getElementById('qr'),'#4a0b16');
+document.getElementById('steps').innerHTML=R.steps.map(s=>{const e=s.mark==='D';return `<div class="s${e?' end':''}"><i class="${e?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><p>${esc(s.short||s.text)}</p>${s.dist?`<b>${esc(s.dist)}</b>`:'<b>Venue</b>'}</div>`}).join('');
+const map=printMap('map',{text:1.4,pad:{top:150,bottom:40,left:40,right:40}});
+printReady([map],document.getElementById('st'),document.getElementById('pr'));
+}
+</script>
+</body>
+</html>

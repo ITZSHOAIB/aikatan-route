@@ -7,7 +7,7 @@ window.ROUTE = {
   googleMaps: "https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac",
   stops: [
     { key: "A", name: "Mahanayak Uttam Kumar Statue", short: "Uttam Kumar Statue", note: "Start here", label: "left", at: [22.4931274, 88.3453439] },
-    { key: "B", name: "Ajeya Sanghati Club", note: "Keep going straight", label: "left", at: [22.4808597, 88.3377053] },
+    { key: "B", name: "Ajeya Sanghati Club", note: "Keep going straight", label: "right", at: [22.4808597, 88.3377053] },
     { key: "C", name: "Masjid More", note: "Take the sharp left", label: "left", at: [22.4742772, 88.3394457], turn: true },
     { key: "D", name: "Aikatan, SBI Housing Community Center", short: "Aikatan", note: "You have arrived", label: "right", at: [22.4813085, 88.3438767], end: true }
   ],
