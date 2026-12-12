@@ -40,7 +40,9 @@ button{font:inherit;color:inherit}
 .info h2{margin:12px 0 4px;font:600 13px "Jost","Hind Siliguri",sans-serif;color:#b8862b;text-transform:uppercase;letter-spacing:.06em}
 .info p{margin:0;font-size:16px;line-height:1.4;color:#4a0b16}
 .info p b{font-weight:600}
-.copy{margin-top:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #d8b56a;background:transparent;color:#7a1325;font-weight:600;font-size:15px;cursor:pointer}
+.addr{display:grid;grid-template-columns:minmax(0,1fr) 44px;gap:12px;align-items:center}
+.copy{width:44px;height:44px;border-radius:50%;border:1.5px solid #d8b56a;background:transparent;display:grid;place-items:center;cursor:pointer;padding:0}
+.copy:active{background:#f6ecd8}
 .calls{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
 .calls a{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:#0e4f52;color:#fff;text-decoration:none;font-weight:600;font-size:16px}
 .calls a:active{opacity:.85}
@@ -100,8 +102,7 @@ li svg{opacity:.45}
 <div id="more">
 <div class="info">
 <h2 id="t-venue">Venue</h2>
-<p id="t-addr"></p>
-<button class="copy" id="copy" type="button">Copy address</button>
+<div class="addr"><p id="t-addr"></p><button class="copy" id="copy" type="button" aria-label="Copy address" title="Copy address"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
 <h2 id="t-cab">Book a cab to the venue</h2>
 <div class="cabs" id="cabs"></div>
 <h2 id="t-help">Lost? Call us</h2>
@@ -151,7 +152,7 @@ const applyLang=()=>{
   const t=T[lang];window.LANG=lang;document.documentElement.lang=lang;
   try{localStorage.setItem('lang',lang)}catch(e){}
   $('t-title').textContent=t.title;$('t-date').textContent=R.event[lang];
-  $('t-start').textContent=t.start;$('t-venue').textContent=t.venue;$('copy').textContent=t.copy;
+  $('t-start').textContent=t.start;$('t-venue').textContent=t.venue;$('copy').setAttribute('aria-label',t.copy);$('copy').title=t.copy;
   $('t-help').textContent=t.help;$('t-cab').textContent=t.cab;$('t-dir').textContent=t.dir;
   const a=R.venue[lang];$('t-addr').innerHTML=`<b>${esc(a[0])}</b><br>${esc(a[1])}`;
   $('lang').textContent=t.other;$('lang').lang=t.otherLang;
