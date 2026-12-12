@@ -82,7 +82,7 @@ window.drawRoute = function (map, opts) {
   kind.push("#1a73e8"); icon.push("dotx");
   var label = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
   var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
-  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", ["within", nearStops(R.stops, 55)]], ["!", localScript]];
+  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", localScript]];
   map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
     layout: { "icon-image": icon, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7 * tk, 17, 1 * tk],
       "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
@@ -105,14 +105,6 @@ window.drawRoute = function (map, opts) {
     if (l["source-layer"] === "transportation_name" && l.type === "symbol") { try { map.moveLayer(l.id); } catch (e) {} }
   });
   map.moveLayer("place-name");
-  // Invisible markers along the route claim its space first, so place names move aside or hide.
-  map.addImage("route-space", { width: 2, height: 2, data: new Uint8Array(16) });
-  map.addLayer({ id: "route-space", type: "symbol", source: "route",
-    layout: { "symbol-placement": "line", "symbol-spacing": 5, "icon-image": "route-space", "icon-allow-overlap": true, "icon-ignore-placement": false,
-      "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 6 * k, 16, 9 * k, 18, 13 * k] } });
-
-
-
   map._stops = R.stops.map(function (st) {
     var s = { st: st, side: st.label || "right", marker: null };
     placeStop(map, s);
