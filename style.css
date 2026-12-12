@@ -1,0 +1,13 @@
+/* Stop markers shared by both pages */
+.stop{display:flex;align-items:center;gap:8px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;pointer-events:none}
+.stop.l{flex-direction:row-reverse}
+.stop b{flex:none;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;background:#141a1c;color:#fff;font-size:17px;border:3px solid #fff;box-shadow:0 2px 6px rgba(0,0,0,.35)}
+.stop.turn b{background:#0e4f52}
+.stop.end b{background:#e8452c;width:42px;height:42px;font-size:19px}
+.stop span{display:flex;flex-direction:column;background:#fff;border-radius:8px;padding:5px 9px;box-shadow:0 1px 5px rgba(0,0,0,.25);line-height:1.15;white-space:nowrap}
+.stop.l span{text-align:right}
+.stop strong{font-size:15px;color:#141a1c}
+.stop em{font-style:normal;font-size:12.5px;color:#56636a}
+.stop.turn span{background:#0e4f52}.stop.turn strong,.stop.turn em{color:#fff}
+.stop.end span{background:#e8452c}.stop.end strong,.stop.end em{color:#fff}
+.maplibregl-ctrl-attrib{font-size:11px}

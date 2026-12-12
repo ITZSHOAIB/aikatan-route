@@ -1,0 +1,66 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Route to Aikatan</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
+<link href="https://fonts.googleapis.com/css2?family=Atkinson+Hyperlegible:wght@400;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css">
+<style>
+*{box-sizing:border-box}
+html,body{margin:0;height:100%}
+body{font:17px/1.5 "Atkinson Hyperlegible",system-ui,sans-serif;color:#141a1c;background:#fff;display:flex;flex-direction:column}
+header{background:#0e4f52;color:#fff;padding:14px 16px 16px}
+h1{margin:0;font-size:26px;line-height:1.1}
+header p{margin:4px 0 12px;color:#cfe6e4;font-size:16px}
+.go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:58px;border-radius:12px;background:#e8452c;color:#fff;font-weight:700;font-size:20px;text-decoration:none;box-shadow:0 3px 0 #a92a16}
+.go:active{transform:translateY(2px);box-shadow:0 1px 0 #a92a16}
+.tabs{display:flex;gap:8px;padding:10px 16px;border-bottom:1px solid #e3e9e8}
+.tabs button{flex:1;min-height:46px;border-radius:10px;border:2px solid #0e4f52;background:#fff;color:#0e4f52;font-weight:700;font-size:16px;font-family:inherit}
+.tabs button[aria-pressed=true]{background:#0e4f52;color:#fff}
+.mapwrap{flex:1;position:relative;min-height:58vh}
+#map{position:absolute;inset:0}
+#fit{position:absolute;left:12px;bottom:28px;z-index:2;min-height:44px;padding:0 14px;border-radius:10px;border:0;background:#fff;color:#0e4f52;font-weight:700;font-size:15px;font-family:inherit;box-shadow:0 1px 6px rgba(0,0,0,.3)}
+#steps{display:none;padding:4px 16px 24px;overflow:auto}
+body.list #steps{display:block}body.list .mapwrap{display:none}
+ol{list-style:none;margin:0;padding:0}
+li{display:grid;grid-template-columns:40px 1fr;gap:12px;padding:12px 0;border-bottom:1px solid #e3e9e8;font-size:18px}
+li i{font-style:normal;width:36px;height:36px;border-radius:50%;display:grid;place-items:center;font-weight:700;background:#e9f1f0}
+li i.k{background:#141a1c;color:#fff}li i.t{background:#0e4f52;color:#fff}li i.e{background:#e8452c;color:#fff}
+li small{display:block;color:#e8452c;font-weight:700;font-size:15px}
+.warn{margin:14px 0 0;padding:12px 14px;border-radius:10px;background:#fdece8;border-left:5px solid #e8452c;font-size:16px}
+</style>
+</head>
+<body>
+<header>
+<h1>Route to Aikatan</h1>
+<p>From Uttam Kumar Statue, about 3.4 km. Please follow this route.</p>
+<a class="go" id="go" href="https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac" target="_blank" rel="noopener">&#10148;&nbsp; Start navigation</a>
+</header>
+<div class="tabs"><button id="tm" aria-pressed="true">Map</button><button id="tl" aria-pressed="false">Directions</button></div>
+<div class="mapwrap"><div id="map" role="region" aria-label="Route map"></div><button id="fit" type="button">Show whole route</button></div>
+<section id="steps"><ol id="ol"></ol><p class="warn"><b>Stay on this route.</b> If Google Maps suggests a different way, ignore it. The key turn is the sharp left at Masjid More.</p></section>
+<script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
+<script src="route.js"></script>
+<script src="map.js"></script>
+<script>
+{
+const R=window.ROUTE;
+document.getElementById('go').href=R.googleMaps;
+const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+document.getElementById('ol').innerHTML=R.steps.map(s=>`<li><i class="${s.mark==='D'?'e':s.mark==='C'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><div>${esc(s.text)}${s.dist?`<small>${esc(s.dist)}</small>`:''}</div></li>`).join('');
+const pad=()=>{const w=innerWidth<600;return {top:60,bottom:60,left:w?120:180,right:w?120:180}};
+const map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:pad()},attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false});
+map.touchZoomRotate.disableRotation();
+map.addControl(new maplibregl.NavigationControl({showCompass:false}),'top-right');
+map.on('load',()=>drawRoute(map));
+const fit=()=>map.fitBounds(routeBounds(),{padding:pad(),duration:600});
+document.getElementById('fit').onclick=fit;
+const tm=document.getElementById('tm'),tl=document.getElementById('tl');
+const show=list=>{document.body.classList.toggle('list',list);tm.setAttribute('aria-pressed',!list);tl.setAttribute('aria-pressed',list);if(!list){map.resize();fit()}};
+tm.onclick=()=>show(false);tl.onclick=()=>show(true);
+}
+</script>
+</body>
+</html>
