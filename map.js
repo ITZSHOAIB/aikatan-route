@@ -52,19 +52,32 @@ window.drawRoute = function (map, opts) {
   opts = opts || {};
   var R = window.ROUTE, k = opts.scale || 1;
 
-  // Readable labels: larger shop/place names and street names with a strong halo.
+  // Show every named place in the map data (the default style hides most of them),
+  // and make shop, place and street names easy to read.
+  var poiDone = false;
   map.getStyle().layers.forEach(function (l) {
     if (l.type !== "symbol") return;
     try {
-      if (/poi/.test(l.id)) {
-        map.setLayoutProperty(l.id, "text-size", 13 * k);
+      if (l["source-layer"] === "poi") {
+        if (/transit|bus|rail/.test(l.id)) return;
+        if (poiDone) { map.setLayoutProperty(l.id, "visibility", "none"); return; }
+        poiDone = true;
+        map.setLayerZoomRange(l.id, 14, 24);
+        map.setFilter(l.id, ["all", ["==", ["geometry-type"], "Point"], ["has", "name"]]);
+        map.setLayoutProperty(l.id, "symbol-sort-key", ["coalesce", ["get", "rank"], 30]);
+        map.setLayoutProperty(l.id, "text-size", ["interpolate", ["linear"], ["zoom"], 14, 11.5 * k, 17, 14 * k]);
+        map.setLayoutProperty(l.id, "text-max-width", 8);
+        map.setLayoutProperty(l.id, "text-optional", true);
+        map.setLayoutProperty(l.id, "text-padding", 1);
+        map.setPaintProperty(l.id, "text-color", "#5b3a12");
         map.setPaintProperty(l.id, "text-halo-width", 1.8);
         map.setPaintProperty(l.id, "text-halo-color", "#ffffff");
-      }
-      if (/highway|road|street|transportation_name/.test(l.id)) {
+      } else if (l["source-layer"] === "transportation_name") {
         map.setPaintProperty(l.id, "text-color", "#22292c");
         map.setPaintProperty(l.id, "text-halo-color", "#ffffff");
         map.setPaintProperty(l.id, "text-halo-width", 2);
+      } else if (l["source-layer"] === "place") {
+        map.setPaintProperty(l.id, "text-color", "#0e4f52");
       }
     } catch (e) {}
   });
