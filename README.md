@@ -20,3 +20,7 @@ A public guest map drawn with MapLibre GL JS on free OpenFreeMap vector tiles (O
 Edit `route.js` (and the Google Maps link in it) and commit. The address stays the same, so printed QR codes keep working.
 
 To point the QR code at a different address, open `print.html?qr=https://your-link` before printing.
+
+## After editing
+
+Browsers keep files for up to 10 minutes. When you change `route.js`, `map.js` or `style.css`, also bump the `?v=` number on their links in `index.html` and `print.html` so phones load the new version right away.
