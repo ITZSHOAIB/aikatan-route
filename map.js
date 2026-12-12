@@ -209,7 +209,8 @@ window.fitWithLabels = function (map, pad) {
       var o = over(el); L = Math.max(L, o.L); R = Math.max(R, o.R); T = Math.max(T, o.T); B = Math.max(B, o.B);
     });
     if (L <= 0 && R <= 0 && T <= 0 && B <= 0) break;
-    p.left += Math.max(0, L); p.right += Math.max(0, R); p.top += Math.max(0, T); p.bottom += Math.max(0, B);
+    var c = map.getContainer(), f = (c.offsetWidth || 1) / (box().width || 1);
+    p.left += Math.max(0, L) * f; p.right += Math.max(0, R) * f; p.top += Math.max(0, T) * f; p.bottom += Math.max(0, B) * f;
     fit();
     arrangeStops(map);
   }
@@ -228,9 +229,10 @@ function arrangeStops(map) {
     return Math.max(0, box.left + mg - r.left) + Math.max(0, r.right - box.right + mg) + Math.max(0, box.top + mg - r.top) + Math.max(0, r.bottom - box.bottom + mg);
   };
   // Points every few pixels along the route, in page coordinates.
-  var pts = [], path = window.ROUTE.path;
+  var pts = [], path = window.ROUTE.path, el = map.getContainer();
+  var sx = box.width / (el.offsetWidth || box.width), sy = box.height / (el.offsetHeight || box.height);
   for (var i = 0; i < path.length; i++) {
-    var p = map.project(path[i]), q = { x: p.x + box.left, y: p.y + box.top };
+    var p = map.project(path[i]), q = { x: p.x * sx + box.left, y: p.y * sy + box.top };
     if (pts.length) {
       var last = pts[pts.length - 1], dx = q.x - last.x, dy = q.y - last.y, n = Math.floor(Math.hypot(dx, dy) / 4);
       for (var k = 1; k < n; k++) pts.push({ x: last.x + dx * k / n, y: last.y + dy * k / n });
