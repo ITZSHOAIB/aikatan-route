@@ -185,8 +185,9 @@ function placeStop(map, s) {
   var el = document.createElement("div"); el.className = cls + " lab";
   var tag = document.createElement("span");
   var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
-  var nt = document.createElement("em"); nt.textContent = st.note;
-  tag.append(nm, nt); el.appendChild(tag);
+  tag.appendChild(nm);
+  if (st.note) { var nt = document.createElement("em"); nt.textContent = st.note; tag.appendChild(nt); }
+  el.appendChild(tag);
   s.marker = new maplibregl.Marker({ element: el, anchor: side.anchor, offset: side.offset })
     .setLngLat([st.at[1], st.at[0]]).addTo(map);
   s.dot.getElement().style.zIndex = 3;
