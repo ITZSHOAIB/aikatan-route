@@ -5,7 +5,8 @@ A public guest map drawn with MapLibre GL JS on free OpenFreeMap vector tiles (O
 - `index.html`: the page guests see after scanning the QR code. Map, directions, Start navigation button.
 - `print.html`: the A4 printable sheet with the map, steps and a QR code.
 - `print-arch.html`, `print-landscape.html`, `print-cards.html`: three alternative print designs (arched invitation, A4 landscape, two A5 cards per sheet).
-- `print-a5.html`: the classic design as two A5 landscape cards on one A4 sheet, to cut and put in the wedding cards. Open it in a browser, wait for "Map ready", then press Print and save as PDF or print.
+- `print-a5.html`: map and directions side by side, as two A5 landscape cards on one A4 sheet.
+- `print-a4-landscape.html`: the same map-and-directions layout as one full A4 landscape page. Open it in a browser, wait for "Map ready", then press Print and save as PDF or print.
 - `map.js` and `style.css`: map styling and stop markers.
 - `route.js`: all route data (stops, steps, road path, Google Maps link). Edit only this file if the route changes.
 
