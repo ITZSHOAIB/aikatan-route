@@ -70,11 +70,11 @@ window.drawRoute = function (map, opts) {
     "#1a73e8"];
   var label = ["coalesce", ["get", "name:en"], ["get", "name_en"], ["get", "name"]];
   var localScript = ["any"].concat(["\u093e", "\u093f", "\u0947", "\u094d", "\u09be", "\u09bf", "\u09c7", "\u09cd"].map(function (ch) { return ["in", ch, label]; }));
-  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", localScript]];
-  map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
-    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 3.5 * k * tk, 17, 5.5 * k * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
-  map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
-    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10.5 * k * tk, 17, 13 * k * tk],
+  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"], ["within", corridor(R.path, 80)], ["!", ["within", nearStops(R.stops, 55)]], ["!", localScript]];
+  map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
+    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 13, 3.5 * k * tk, 17, 5.5 * k * tk], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
+  map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 13, filter: poiFilter,
+    layout: { "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * k * tk, 17, 13 * k * tk],
       "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.6, "text-justify": "auto", "text-max-width": 8,
       "text-padding": 2, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
@@ -144,6 +144,15 @@ function corridor(path, r) {
     polys.push([[[c[0] - dx, c[1] - dy], [c[0] + dx, c[1] - dy], [c[0] + dx, c[1] + dy], [c[0] - dx, c[1] + dy], [c[0] - dx, c[1] - dy]]]);
   });
   return { type: "MultiPolygon", coordinates: polys };
+}
+
+// Small squares around each stop, so place names do not crowd the stop labels.
+function nearStops(stops, r) {
+  var dy = r / 111320;
+  return { type: "MultiPolygon", coordinates: stops.map(function (s) {
+    var y = s.at[0], x = s.at[1], dx = dy / Math.cos(y * Math.PI / 180);
+    return [[[x - dx, y - dy], [x + dx, y - dy], [x + dx, y + dy], [x - dx, y + dy], [x - dx, y - dy]]];
+  }) };
 }
 
 // Draw (or redraw) one stop with its label on the chosen side.
