@@ -24,12 +24,14 @@ window.drawRoute = function (map, opts) {
     } catch (e) {}
   });
 
-  // Arrow image for direction markers along the line.
-  var s = 48, c = document.createElement("canvas");
+  // Bold chevron arrows showing the direction of travel.
+  var s = 64, c = document.createElement("canvas");
   c.width = c.height = s;
   var g = c.getContext("2d");
-  g.fillStyle = "#ffffff";
-  g.beginPath(); g.moveTo(s * 0.28, s * 0.22); g.lineTo(s * 0.78, s * 0.5); g.lineTo(s * 0.28, s * 0.78); g.lineTo(s * 0.4, s * 0.5); g.closePath(); g.fill();
+  g.lineJoin = "round"; g.lineCap = "round";
+  var chev = function () { g.beginPath(); g.moveTo(s * 0.32, s * 0.2); g.lineTo(s * 0.68, s * 0.5); g.lineTo(s * 0.32, s * 0.8); };
+  g.strokeStyle = "#9c2a14"; g.lineWidth = s * 0.24; chev(); g.stroke();
+  g.strokeStyle = "#ffffff"; g.lineWidth = s * 0.12; chev(); g.stroke();
   map.addImage("route-arrow", { width: s, height: s, data: g.getImageData(0, 0, s, s).data }, { pixelRatio: 2 });
 
 
@@ -66,7 +68,7 @@ window.drawRoute = function (map, opts) {
   map.addLayer({ id: "route-line", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#e8452c", "line-width": ["interpolate", ["linear"], ["zoom"], 13, 5.5 * k, 18, 13 * k] } });
   map.addLayer({ id: "route-arrows", type: "symbol", source: "route",
-    layout: { "symbol-placement": "line", "symbol-spacing": 70 * k, "icon-image": "route-arrow", "icon-size": 0.9 * k, "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
+    layout: { "symbol-placement": "line", "symbol-spacing": 60 * k, "icon-image": "route-arrow", "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.55 * k, 16, 0.8 * k, 18, 1.05 * k], "icon-allow-overlap": true, "icon-rotation-alignment": "map" } });
 
   // Street names, place dots and place names sit on top of the route line.
   map.getStyle().layers.forEach(function (l) {
