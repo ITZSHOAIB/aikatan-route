@@ -11,3 +11,4 @@
 .stop.turn span{background:#0e4f52}.stop.turn strong,.stop.turn em{color:#fff}
 .stop.end span{background:#141a1c}.stop.end strong,.stop.end em{color:#fff}
 .maplibregl-ctrl-attrib{font-size:11px}
+.stepnum{width:30px;height:30px;border-radius:50%;background:#fff;color:#141a1c;border:3px solid #141a1c;display:grid;place-items:center;font:700 15px "Jost",system-ui,sans-serif;box-shadow:0 2px 5px rgba(0,0,0,.3);pointer-events:none}

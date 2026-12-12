@@ -91,6 +91,7 @@ window.drawRoute = function (map, opts) {
     new maplibregl.Marker({ element: el, anchor: left ? "right" : "left", offset: [left ? 18 : -18, 0] })
       .setLngLat([st.at[1], st.at[0]]).addTo(map);
   });
+  window.drawStepBadges(map);
 };
 
 // Point at a distance (metres) along the route; negative counts back from the end.
@@ -108,4 +109,14 @@ window.pointAlong = function (path, m) {
     acc += segs[j];
   }
   return path[path.length - 1];
+};
+
+// Numbered badges on the map for steps that are not stops (e.g. "1" at the fork).
+window.drawStepBadges = function (map) {
+  var R = window.ROUTE;
+  R.steps.forEach(function (s) {
+    if (!s.focus || s.focus.m === undefined) return;
+    var el = document.createElement("div"); el.className = "stepnum"; el.textContent = s.mark;
+    new maplibregl.Marker({ element: el }).setLngLat(window.pointAlong(R.path, s.focus.m)).addTo(map);
+  });
 };
