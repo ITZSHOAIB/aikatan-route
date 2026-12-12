@@ -32,6 +32,32 @@ window.drawRoute = function (map, opts) {
   g.beginPath(); g.moveTo(s * 0.28, s * 0.22); g.lineTo(s * 0.78, s * 0.5); g.lineTo(s * 0.28, s * 0.78); g.lineTo(s * 0.4, s * 0.5); g.closePath(); g.fill();
   map.addImage("route-arrow", { width: s, height: s, data: g.getImageData(0, 0, s, s).data }, { pixelRatio: 2 });
 
+
+  // Places, Google Maps style: a coloured dot by type, with the name beside it.
+  var font = ["Noto Sans Regular"];
+  map.getStyle().layers.some(function (l) {
+    var f = l.layout && l.layout["text-font"];
+    if (l["source-layer"] === "transportation_name" && Array.isArray(f) && typeof f[0] === "string") { font = f; return true; }
+    return false;
+  });
+  var kind = ["match", ["get", "class"],
+    ["restaurant", "cafe", "fast_food", "bakery", "ice_cream", "bar", "pub", "food_court", "beverages", "confectionery"], "#e8710a",
+    ["hospital", "pharmacy", "clinic", "doctors", "dentist", "veterinary"], "#d93025",
+    ["school", "college", "university", "kindergarten", "library"], "#8d6e63",
+    ["bank", "atm", "post", "office", "town_hall"], "#1a8f9e",
+    ["place_of_worship"], "#6d4c9f",
+    ["park", "garden", "playground", "pitch", "sports_centre", "stadium", "swimming_pool"], "#2e9b4f",
+    ["bus", "railway", "fuel", "parking", "car", "car_repair", "taxi"], "#5f6368",
+    "#1a73e8"];
+  var poiFilter = ["all", ["has", "name"], ["==", ["geometry-type"], "Point"]];
+  map.addLayer({ id: "place-dot", type: "circle", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
+    paint: { "circle-color": kind, "circle-radius": ["interpolate", ["linear"], ["zoom"], 14, 3.5 * k, 17, 5.5 * k], "circle-stroke-color": "#ffffff", "circle-stroke-width": 1.5 * k } });
+  map.addLayer({ id: "place-name", type: "symbol", source: "openmaptiles", "source-layer": "poi", minzoom: 14, filter: poiFilter,
+    layout: { "text-field": ["get", "name"], "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 14, 10.5 * k, 17, 13 * k],
+      "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.6, "text-justify": "auto", "text-max-width": 8,
+      "text-padding": 2, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
+    paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
+
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
   map.addLayer({ id: "route-glow", type: "line", source: "route", layout: { "line-join": "round", "line-cap": "round" },
     paint: { "line-color": "#e8452c", "line-opacity": 0.18, "line-width": ["interpolate", ["linear"], ["zoom"], 13, 14 * k, 18, 34 * k] } });
