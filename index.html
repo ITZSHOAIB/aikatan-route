@@ -32,10 +32,11 @@ button{font:inherit;color:inherit}
 .grab::before{content:"";width:42px;height:5px;border-radius:3px;background:#e2cfa3}
 .go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;background:#7a1325;color:#fff;font-weight:500;font-size:19px;text-decoration:none;box-shadow:0 3px 0 #4a0b16,inset 0 0 0 2px #b8862b}
 .go:active{transform:translateY(2px);box-shadow:0 1px 0 #4a0b16,inset 0 0 0 2px #b8862b}
-.row{display:flex;gap:10px;align-items:stretch}
-.row .go{flex:1}
-.ttl{margin:0 0 12px;font:700 28px/1.1 "Cormorant Garamond","Hind Siliguri",serif;color:#7a1325;text-align:center}.ttl span{display:block;font:500 15px "Jost","Hind Siliguri",sans-serif;color:#7b6a55;margin-top:4px}
-.lang{position:absolute;top:8px;right:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #d8b56a;background:#fffaf0;color:#7a1325;font:600 14px "Hind Siliguri","Jost",sans-serif;cursor:pointer}
+.ttl{margin:0;flex:1;min-width:0;font:700 26px/1.1 "Cormorant Garamond","Hind Siliguri",serif;color:#7a1325;text-align:left}.ttl b{font-weight:inherit}.ttl span{display:block;font:500 15px "Jost","Hind Siliguri",sans-serif;color:#7b6a55;margin-top:3px}
+.head{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer}
+.chev{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #d8b56a;background:#fffaf0;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s}
+.sheet.open .chev{transform:rotate(180deg)}
+.lang{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #d8b56a;background:#fffaf0;color:#7a1325;font:600 14px "Hind Siliguri","Jost",sans-serif;cursor:pointer}
 .info{padding:6px 0 12px;border-bottom:1px solid #eadcc0}
 .info h2{margin:12px 0 4px;font:600 13px "Jost","Hind Siliguri",sans-serif;color:#b8862b;text-transform:uppercase;letter-spacing:.06em}
 .info p{margin:0;font-size:16px;line-height:1.4;color:#4a0b16}
@@ -51,9 +52,6 @@ button{font:inherit;color:inherit}
 .cabs a:active{opacity:.85}
 html[lang=bn] .info p{font-size:17.5px}html[lang=bn] li button{font-size:18px}html[lang=bn] li small{font-size:15px}
 html[lang=bn] .info h2,html[lang=bn] #t-dir{font-size:15px!important;letter-spacing:0}html[lang=bn] .ttl span{font-size:16px}html[lang=bn] .go{font-size:18px}
-.row button{flex:none;width:56px;min-height:56px;border-radius:50%;border:1.5px solid #d8b56a;background:transparent;color:#7a1325;font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
-.row button[aria-expanded=true]{border-color:#b8862b;background:#b8862b;color:#fff}
-.row button[aria-expanded=true] svg{stroke:#fff}.row button[aria-expanded=true] circle{fill:#fff}
 #more{display:none;overflow:auto;margin:6px -16px 0;padding:0 16px;overscroll-behavior:contain}
 .sheet.open #more{display:block}
 ol{list-style:none;margin:0;padding:0}
@@ -92,13 +90,13 @@ li svg{opacity:.45}
 
 <section class="sheet" id="sheet" aria-label="Directions">
 <button class="grab" id="grab" type="button" aria-label="Show or hide directions"></button>
+<div class="head" id="head" role="button" tabindex="0" aria-controls="more" aria-expanded="false">
+<h1 class="ttl"><b id="t-title">Aikatan</b><span id="t-date"></span></h1>
 <button class="lang" id="lang" type="button" lang="bn">বাংলা</button>
-<h1 class="ttl"><b id="t-title" style="font-weight:inherit">Aikatan</b><span id="t-date"></span></h1>
-<div class="row">
+<button class="chev" id="dir" type="button" aria-label="Show details and directions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
+</div>
 <a class="go" id="go" href="https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac" target="_blank" rel="noopener">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg><span id="t-start">Start navigation</span></a>
-<button id="dir" type="button" aria-expanded="false" aria-controls="more" aria-label="Directions" title="Directions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="#7a1325"/><circle cx="4" cy="12" r="1.2" fill="#7a1325"/><circle cx="4" cy="18" r="1.2" fill="#7a1325"/></svg></button>
-</div>
 <div id="more">
 <div class="info">
 <h2 id="t-venue">Venue</h2>
@@ -126,8 +124,8 @@ const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(say.t
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
 const T={
-  en:{title:"Aikatan",start:"Start navigation",venue:"Venue",copy:"Copy address",copied:"Address copied",help:"Lost? Call us",cab:"Book a cab to the venue",dir:"Directions",drive:"Drive ",fit:"Show whole route",me:"Show my location",loading:"Loading map\u2026",locOff:"Location is off. Turn it on in your phone settings.",locNA:"Location is not available",other:"বাংলা",otherLang:"bn"},
-  bn:{title:"ঐকতান",start:"নেভিগেশন শুরু করুন",venue:"অনুষ্ঠানস্থল",copy:"ঠিকানা কপি করুন",copied:"ঠিকানা কপি হয়েছে",help:"পথ হারিয়েছেন? ফোন করুন",cab:"অনুষ্ঠানস্থলে যেতে ক্যাব বুক করুন",dir:"পথনির্দেশ",drive:"",fit:"পুরো পথ দেখুন",me:"আমার অবস্থান দেখুন",loading:"ম্যাপ লোড হচ্ছে\u2026",locOff:"লোকেশন বন্ধ আছে। ফোনের সেটিংসে চালু করুন।",locNA:"লোকেশন পাওয়া যাচ্ছে না",other:"English",otherLang:"en"}
+  en:{title:"Aikatan",start:"Start navigation",venue:"Venue",copy:"Copy address",copied:"Address copied",help:"Lost? Call us",cab:"Book a cab to the venue",dir:"Directions",more:"Show details and directions",less:"Hide details",drive:"Drive ",fit:"Show whole route",me:"Show my location",loading:"Loading map\u2026",locOff:"Location is off. Turn it on in your phone settings.",locNA:"Location is not available",other:"বাংলা",otherLang:"bn"},
+  bn:{title:"ঐকতান",start:"নেভিগেশন শুরু করুন",venue:"অনুষ্ঠানস্থল",copy:"ঠিকানা কপি করুন",copied:"ঠিকানা কপি হয়েছে",help:"পথ হারিয়েছেন? ফোন করুন",cab:"অনুষ্ঠানস্থলে যেতে ক্যাব বুক করুন",dir:"পথনির্দেশ",more:"বিস্তারিত ও পথনির্দেশ দেখুন",less:"লুকান",drive:"",fit:"পুরো পথ দেখুন",me:"আমার অবস্থান দেখুন",loading:"ম্যাপ লোড হচ্ছে\u2026",locOff:"লোকেশন বন্ধ আছে। ফোনের সেটিংসে চালু করুন।",locNA:"লোকেশন পাওয়া যাচ্ছে না",other:"English",otherLang:"en"}
 };
 let lang=new URLSearchParams(location.search).get('lang');
 if(lang!=='en'&&lang!=='bn'){try{lang=localStorage.getItem('lang')}catch(e){lang=null}}
@@ -161,7 +159,7 @@ const applyLang=()=>{
   renderSteps();
   if(map&&map._stops){relabel(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))}
 };
-$('lang').onclick=()=>{lang=lang==='en'?'bn':'en';applyLang()};
+$('lang').onclick=e=>{e.stopPropagation();lang=lang==='en'?'bn':'en';applyLang();$('dir').setAttribute('aria-label',sheet.classList.contains('open')?T[lang].less:T[lang].more)};
 $('copy').onclick=async()=>{const a=R.venue[lang].join(', ');try{await navigator.clipboard.writeText(a);say(T[lang].copied)}catch(e){say(a)}};
 
 const wide=()=>innerWidth>=900;
@@ -171,9 +169,11 @@ const pad=()=>{
   return{top:40,bottom:sheet.getBoundingClientRect().height+30,left:side,right:side};
 };
 applyLang();
-const setOpen=o=>{sheet.classList.toggle('open',o);$('dir').setAttribute('aria-expanded',o)};
-$('dir').onclick=()=>setOpen(!sheet.classList.contains('open'));
-$('grab').onclick=$('dir').onclick;
+const setOpen=o=>{sheet.classList.toggle('open',o);$('head').setAttribute('aria-expanded',o);$('dir').setAttribute('aria-label',o?T[lang].less:T[lang].more)};
+const toggle=()=>setOpen(!sheet.classList.contains('open'));
+$('head').addEventListener('click',e=>{if(e.target.closest('#lang'))return;toggle()});
+$('head').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('#lang')){e.preventDefault();toggle()}});
+$('grab').onclick=toggle;
 // swipe the sheet up or down
 let y0=null;
 sheet.addEventListener('touchstart',e=>{if(e.target.closest('#more')&&$('more').scrollTop>0)return;y0=e.touches[0].clientY},{passive:true});
