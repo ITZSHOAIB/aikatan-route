@@ -19,9 +19,3 @@
 .landmark{display:flex;align-items:center;gap:5px;font-family:"Atkinson Hyperlegible",system-ui,sans-serif;pointer-events:none}
 .landmark i{width:12px;height:12px;border-radius:50%;background:#7c3aed;border:2px solid #fff;box-shadow:0 1px 3px rgba(0,0,0,.4)}
 .landmark span{background:#fff;color:#4c1d95;font-weight:700;font-size:13px;padding:3px 7px;border-radius:6px;box-shadow:0 1px 4px rgba(0,0,0,.25);white-space:nowrap}
-/* Legend */
-.legend{display:flex;flex-direction:column;gap:4px;background:#fff;border-radius:10px;padding:8px 10px;box-shadow:0 1px 6px rgba(0,0,0,.3);font:13px/1.2 "Atkinson Hyperlegible",system-ui,sans-serif;color:#141a1c}
-.legend div{display:flex;align-items:center;gap:8px}
-.legend .ln{width:26px;height:6px;border-radius:3px;background:#1a56db;box-shadow:0 0 0 2px #fff,0 0 0 3px #c9d6f5}
-.legend .no{width:16px;height:16px;border-radius:50%;background:#c8102e;position:relative;margin:0 5px}
-.legend .no::after{content:"";position:absolute;left:3px;right:3px;top:6.5px;height:3px;background:#fff}
