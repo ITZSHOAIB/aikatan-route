@@ -49,6 +49,10 @@ button{font:inherit;color:inherit}
 .calls a:active{opacity:.85}
 .cabs{display:flex;gap:8px;margin-top:6px}
 .cabs a{flex:1;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:#141a1c;color:#fff;text-decoration:none;font-weight:600;font-size:16px}
+.cabs a b{font-weight:700;font-size:17px;letter-spacing:.01em}
+.cabs a.uber{background:#000;color:#fff}
+.cabs a.ola{background:#cddc39;color:#141a1c}
+.cabs a.ola svg{stroke:#141a1c}
 .cabs a:active{opacity:.85}
 html[lang=bn] .info p{font-size:17.5px}html[lang=bn] li button{font-size:18px}html[lang=bn] li small{font-size:15px}
 html[lang=bn] .info h2,html[lang=bn] #t-dir{font-size:15px!important;letter-spacing:0}html[lang=bn] .ttl span{font-size:16px}html[lang=bn] .go{font-size:18px}
@@ -137,10 +141,10 @@ $('calls').innerHTML=(R.contacts||[]).map(n=>`<a href="tel:+91${esc(n)}">${phone
 const D=R.stops.find(s=>s.end).at,addr=encodeURIComponent(R.venue.en.join(', '));
 const carSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 17h14v-5l-2-5H7l-2 5v5Z"/><path d="M3 12h18"/><circle cx="7.5" cy="17" r="1.5"/><circle cx="16.5" cy="17" r="1.5"/></svg>';
 const cabs=[
-  {name:'Uber',href:`https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${D[0]}&dropoff[longitude]=${D[1]}&dropoff[nickname]=Aikatan&dropoff[formatted_address]=${addr}`},
-  {name:'Ola',href:`https://olawebcdn.com/assets/ola-universal-link.html?landing_page=bk&drop_lat=${D[0]}&drop_lng=${D[1]}`}
+  {name:'Uber',cls:'uber',href:`https://m.uber.com/ul/?action=setPickup&pickup=my_location&dropoff[latitude]=${D[0]}&dropoff[longitude]=${D[1]}&dropoff[nickname]=Aikatan&dropoff[formatted_address]=${addr}`},
+  {name:'Ola',cls:'ola',href:`https://olawebcdn.com/assets/ola-universal-link.html?landing_page=bk&drop_lat=${D[0]}&drop_lng=${D[1]}`}
 ];
-$('cabs').innerHTML=cabs.map(c=>`<a href="${esc(c.href)}" target="_blank" rel="noopener">${carSvg}${esc(c.name)}</a>`).join('');
+$('cabs').innerHTML=cabs.map(c=>`<a class="${c.cls}" href="${esc(c.href)}" target="_blank" rel="noopener">${carSvg}<b>${esc(c.name)}</b></a>`).join('');
 const renderSteps=()=>{
   const t=T[lang];
   $('ol').innerHTML=R.steps.map((s,i)=>{const x=(lang==='bn'&&s.bn)?s.bn:s;return `<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(x.text)}${x.dist?`<small>${esc(t.drive+x.dist)}</small>`:''}</span></button></li>`}).join('');
