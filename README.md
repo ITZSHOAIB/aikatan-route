@@ -27,3 +27,7 @@ To point the QR code at a different address, open `print.html?qr=https://your-li
 ## After editing
 
 Browsers keep files for up to 10 minutes. When you change `route.js`, `map.js` or `style.css`, also bump the `?v=` number on their links in `index.html` and `print.html` so phones load the new version right away.
+
+## Guest page details
+
+`route.js` also holds the wedding date (`event`), the venue address (`venue`), the contact numbers (`contacts`) and Bengali versions of every stop and step (`bn`). The guest page has an English / বাংলা switch.

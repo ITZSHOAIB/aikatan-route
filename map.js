@@ -189,9 +189,10 @@ function placeStop(map, s) {
   if (s.marker) s.marker.remove();
   var el = document.createElement("div"); el.className = cls + " lab";
   var tag = document.createElement("span");
-  var nm = document.createElement("strong"); nm.textContent = st.short || st.name;
+  var t = (window.LANG === "bn" && st.bn) ? st.bn : st;
+  var nm = document.createElement("strong"); nm.textContent = t.short || t.name;
   tag.appendChild(nm);
-  if (st.note) { var nt = document.createElement("em"); nt.textContent = st.note; tag.appendChild(nt); }
+  if (t.note) { var nt = document.createElement("em"); nt.textContent = t.note; tag.appendChild(nt); }
   el.appendChild(tag);
   s.marker = new maplibregl.Marker({ element: el, anchor: side.anchor, offset: side.offset })
     .setLngLat([st.at[1], st.at[0]]).addTo(map);
@@ -320,3 +321,6 @@ window.printReady = function (maps, status, button) {
       maps.forEach(function (m) { m.once("idle", function () { if (--w <= 0) setTimeout(function () { window.print(); }, 300); }); }); }
   });
 };
+
+// Redraw the stop labels (e.g. after switching language).
+window.relabel = function (map) { (map._stops || []).forEach(function (s) { placeStop(map, s); }); };

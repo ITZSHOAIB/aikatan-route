@@ -7,12 +7,12 @@
 <title>Route to Aikatan</title>
 <meta name="description" content="Map and directions from Mahanayak Uttam Kumar Statue to Aikatan, SBI Housing Community Center.">
 <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.css">
-<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&display=swap" rel="stylesheet">
-<link rel="stylesheet" href="style.css?v=202612121336">
+<link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:wght@600;700&family=Jost:wght@400;500;600&family=Hind+Siliguri:wght@400;500;600;700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="style.css?v=202612122054">
 <style>
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;overflow:hidden}
-body{font:17px/1.45 "Jost",system-ui,sans-serif;color:#4a0b16;background:#fbf5ea}
+body{font:17px/1.45 "Jost","Hind Siliguri",system-ui,sans-serif;color:#4a0b16;background:#fbf5ea}
 button{font:inherit;color:inherit}
 #map{position:fixed;inset:0}
 .msg{position:fixed;inset:0;display:grid;place-items:center;padding:24px;text-align:center;color:#7b6a55;z-index:1}
@@ -34,7 +34,18 @@ button{font:inherit;color:inherit}
 .go:active{transform:translateY(2px);box-shadow:0 1px 0 #4a0b16,inset 0 0 0 2px #b8862b}
 .row{display:flex;gap:10px;align-items:stretch}
 .row .go{flex:1}
-.ttl{margin:0 0 12px;font:700 28px/1.1 "Cormorant Garamond",serif;color:#7a1325;text-align:center}.ttl span{display:block;font:400 14px "Jost",sans-serif;color:#7b6a55;margin-top:3px}
+.ttl{margin:0 0 12px;font:700 28px/1.1 "Cormorant Garamond","Hind Siliguri",serif;color:#7a1325;text-align:center}.ttl span{display:block;font:500 15px "Jost","Hind Siliguri",sans-serif;color:#7b6a55;margin-top:4px}
+.lang{position:absolute;top:8px;right:12px;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #d8b56a;background:#fffaf0;color:#7a1325;font:600 14px "Hind Siliguri","Jost",sans-serif;cursor:pointer}
+.info{padding:6px 0 12px;border-bottom:1px solid #eadcc0}
+.info h2{margin:12px 0 4px;font:600 13px "Jost","Hind Siliguri",sans-serif;color:#b8862b;text-transform:uppercase;letter-spacing:.06em}
+.info p{margin:0;font-size:16px;line-height:1.4;color:#4a0b16}
+.info p b{font-weight:600}
+.copy{margin-top:8px;min-height:40px;padding:0 16px;border-radius:999px;border:1.5px solid #d8b56a;background:transparent;color:#7a1325;font-weight:600;font-size:15px;cursor:pointer}
+.calls{display:flex;flex-wrap:wrap;gap:8px;margin-top:6px}
+.calls a{flex:1 1 140px;display:flex;align-items:center;justify-content:center;gap:8px;min-height:48px;border-radius:999px;background:#0e4f52;color:#fff;text-decoration:none;font-weight:600;font-size:16px}
+.calls a:active{opacity:.85}
+html[lang=bn] .info p{font-size:17.5px}html[lang=bn] li button{font-size:18px}html[lang=bn] li small{font-size:15px}
+html[lang=bn] .info h2,html[lang=bn] #t-dir{font-size:15px!important;letter-spacing:0}html[lang=bn] .ttl span{font-size:16px}html[lang=bn] .go{font-size:18px}
 .row button{flex:none;width:56px;min-height:56px;border-radius:50%;border:1.5px solid #d8b56a;background:transparent;color:#7a1325;font-weight:500;font-size:16px;display:flex;align-items:center;justify-content:center;gap:8px;cursor:pointer}
 .row button[aria-expanded=true]{border-color:#b8862b;background:#b8862b;color:#fff}
 .row button[aria-expanded=true] svg{stroke:#fff}.row button[aria-expanded=true] circle{fill:#fff}
@@ -76,21 +87,30 @@ li svg{opacity:.45}
 
 <section class="sheet" id="sheet" aria-label="Directions">
 <button class="grab" id="grab" type="button" aria-label="Show or hide directions"></button>
-<h1 class="ttl">Aikatan<span>SBI Housing Community Center &middot; 3.4 km from Uttam Kumar Statue</span></h1>
+<button class="lang" id="lang" type="button" lang="bn">বাংলা</button>
+<h1 class="ttl"><b id="t-title" style="font-weight:inherit">Aikatan</b><span id="t-date"></span></h1>
 <div class="row">
 <a class="go" id="go" href="https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac" target="_blank" rel="noopener">
-<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg>Start navigation</a>
+<svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg><span id="t-start">Start navigation</span></a>
 <button id="dir" type="button" aria-expanded="false" aria-controls="more" aria-label="Directions" title="Directions"><svg width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M8 6h12M8 12h12M8 18h12"/><circle cx="4" cy="6" r="1.2" fill="#7a1325"/><circle cx="4" cy="12" r="1.2" fill="#7a1325"/><circle cx="4" cy="18" r="1.2" fill="#7a1325"/></svg></button>
 </div>
 <div id="more">
+<div class="info">
+<h2 id="t-venue">Venue</h2>
+<p id="t-addr"></p>
+<button class="copy" id="copy" type="button">Copy address</button>
+<h2 id="t-help">Lost? Call us</h2>
+<div class="calls" id="calls"></div>
+</div>
+<h2 id="t-dir" style="margin:14px 0 0;font:600 13px Jost,'Hind Siliguri',sans-serif;color:#b8862b;text-transform:uppercase;letter-spacing:.06em">Directions</h2>
 <ol id="ol"></ol>
 </div>
 </section>
 <div class="toast" id="toast" role="status"></div>
 
 <script src="https://cdn.jsdelivr.net/npm/maplibre-gl@4.7.1/dist/maplibre-gl.js"></script>
-<script src="route.js?v=202612121336"></script>
-<script src="map.js?v=202612121336"></script>
+<script src="route.js?v=202612122054"></script>
+<script src="map.js?v=202612122054"></script>
 <script>
 {
 const R=window.ROUTE,$=id=>document.getElementById(id);
@@ -99,7 +119,36 @@ $('go').href=R.googleMaps;
 const say=t=>{toast.textContent=t;toast.classList.add('show');clearTimeout(say.t);say.t=setTimeout(()=>toast.classList.remove('show'),2600)};
 const esc=s=>String(s).replace(/[&<>"']/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
 
-$('ol').innerHTML=R.steps.map((s,i)=>`<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(s.text)}${s.dist?`<small>Drive ${esc(s.dist)}</small>`:''}</span></button></li>`).join('');
+const T={
+  en:{title:"Aikatan",start:"Start navigation",venue:"Venue",copy:"Copy address",copied:"Address copied",help:"Lost? Call us",dir:"Directions",drive:"Drive ",fit:"Show whole route",me:"Show my location",loading:"Loading map\u2026",locOff:"Location is off. Turn it on in your phone settings.",locNA:"Location is not available",other:"বাংলা",otherLang:"bn"},
+  bn:{title:"ঐকতান",start:"নেভিগেশন শুরু করুন",venue:"অনুষ্ঠানস্থল",copy:"ঠিকানা কপি করুন",copied:"ঠিকানা কপি হয়েছে",help:"পথ হারিয়েছেন? ফোন করুন",dir:"পথনির্দেশ",drive:"",fit:"পুরো পথ দেখুন",me:"আমার অবস্থান দেখুন",loading:"ম্যাপ লোড হচ্ছে\u2026",locOff:"লোকেশন বন্ধ আছে। ফোনের সেটিংসে চালু করুন।",locNA:"লোকেশন পাওয়া যাচ্ছে না",other:"English",otherLang:"en"}
+};
+let lang=new URLSearchParams(location.search).get('lang');
+if(lang!=='en'&&lang!=='bn'){try{lang=localStorage.getItem('lang')}catch(e){lang=null}}
+if(lang!=='en'&&lang!=='bn')lang=(navigator.language||'').toLowerCase().startsWith('bn')?'bn':'en';
+const fmtPhone=n=>n.replace(/^(\d{5})(\d{5})$/,'$1 $2');
+const phoneSvg='<svg width="18" height="18" viewBox="0 0 24 24" fill="#fff"><path d="M6.6 10.8a15.1 15.1 0 0 0 6.6 6.6l2.2-2.2a1 1 0 0 1 1-.25 11.4 11.4 0 0 0 3.6.57 1 1 0 0 1 1 1V20a1 1 0 0 1-1 1A17 17 0 0 1 3 4a1 1 0 0 1 1-1h3.5a1 1 0 0 1 1 1c0 1.25.2 2.45.57 3.57a1 1 0 0 1-.25 1Z"/></svg>';
+$('calls').innerHTML=(R.contacts||[]).map(n=>`<a href="tel:+91${esc(n)}">${phoneSvg}${esc(fmtPhone(n))}</a>`).join('');
+const renderSteps=()=>{
+  const t=T[lang];
+  $('ol').innerHTML=R.steps.map((s,i)=>{const x=(lang==='bn'&&s.bn)?s.bn:s;return `<li><button type="button" data-i="${i}"><i class="${s.mark==='D'?'t':/[A-Z]/.test(s.mark)?'k':''}">${esc(s.mark)}</i><span>${esc(x.text)}${x.dist?`<small>${esc(t.drive+x.dist)}</small>`:''}</span></button></li>`}).join('');
+};
+let map;
+const applyLang=()=>{
+  const t=T[lang];window.LANG=lang;document.documentElement.lang=lang;
+  try{localStorage.setItem('lang',lang)}catch(e){}
+  $('t-title').textContent=t.title;$('t-date').textContent=R.event[lang];
+  $('t-start').textContent=t.start;$('t-venue').textContent=t.venue;$('copy').textContent=t.copy;
+  $('t-help').textContent=t.help;$('t-dir').textContent=t.dir;
+  const a=R.venue[lang];$('t-addr').innerHTML=`<b>${esc(a[0])}</b><br>${esc(a[1])}`;
+  $('lang').textContent=t.other;$('lang').lang=t.otherLang;
+  $('fit').setAttribute('aria-label',t.fit);$('me').setAttribute('aria-label',t.me);
+  if(!msg.classList.contains('gone')&&!msg.dataset.err)msg.textContent=t.loading;
+  renderSteps();
+  if(map&&map._stops){relabel(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))}
+};
+$('lang').onclick=()=>{lang=lang==='en'?'bn':'en';applyLang()};
+$('copy').onclick=async()=>{const a=R.venue[lang].join(', ');try{await navigator.clipboard.writeText(a);say(T[lang].copied)}catch(e){say(a)}};
 
 const wide=()=>innerWidth>=900;
 const pad=()=>{
@@ -107,6 +156,7 @@ const pad=()=>{
   if(wide())return{top:60,bottom:60,left:380+32+side,right:side};
   return{top:40,bottom:sheet.getBoundingClientRect().height+30,left:side,right:side};
 };
+applyLang();
 const setOpen=o=>{sheet.classList.toggle('open',o);$('dir').setAttribute('aria-expanded',o)};
 $('dir').onclick=()=>setOpen(!sheet.classList.contains('open'));
 $('grab').onclick=$('dir').onclick;
@@ -116,23 +166,22 @@ sheet.addEventListener('touchstart',e=>{if(e.target.closest('#more')&&$('more').
 sheet.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouches[0].clientY-y0;y0=null;if(dy<-40)setOpen(true);if(dy>40)setOpen(false)},{passive:true});
 
 
-let map;
 try{
   map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:pad()},
     attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,maxZoom:19});
-}catch(e){msg.textContent='The map could not open on this phone. Tap Start navigation to use Google Maps.';}
+}catch(e){msg.dataset.err=1;msg.textContent=lang==='bn'?'এই ফোনে ম্যাপ খোলা যাচ্ছে না। গুগল ম্যাপে যেতে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not open on this phone. Tap Start navigation to use Google Maps.';}
 if(map){
   map.touchZoomRotate.disableRotation();
   map.on('load',()=>{msg.classList.add('gone');drawRoute(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))});
-  map.on('error',e=>{if(!map.loaded())msg.textContent='The map could not load. Check your internet, or tap Start navigation.'});
+  map.on('error',e=>{if(!map.loaded()){msg.dataset.err=1;msg.textContent=lang==='bn'?'ম্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন, বা নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not load. Check your internet, or tap Start navigation.'}});
   const fit=()=>fitWithLabels(map,pad());
   $('fit').onclick=fit;
   const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showAccuracyCircle:true,fitBoundsOptions:{maxZoom:17}});
   map.addControl(geo,'top-right');
   geo.on('trackuserlocationstart',()=>$('me').classList.add('on'));
   geo.on('trackuserlocationend',()=>$('me').classList.remove('on'));
-  geo.on('error',()=>{$('me').classList.remove('on');say('Location is off. Turn it on in your phone settings.')});
-  $('me').onclick=()=>{try{geo.trigger()}catch(e){say('Location is not available')}};
+  geo.on('error',()=>{$('me').classList.remove('on');say(T[lang].locOff)});
+  $('me').onclick=()=>{try{geo.trigger()}catch(e){say(T[lang].locNA)}};
   $('ol').addEventListener('click',e=>{
     const b=e.target.closest('button[data-i]');if(!b)return;
     const f=R.steps[+b.dataset.i].focus||{};let p=null;
