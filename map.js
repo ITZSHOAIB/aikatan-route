@@ -87,7 +87,7 @@ window.drawRoute = function (map, opts) {
     layout: { "icon-image": icon, "icon-size": ["interpolate", ["linear"], ["zoom"], 13, 0.7 * tk, 17, 1 * tk],
       "text-field": label, "text-font": font, "text-size": ["interpolate", ["linear"], ["zoom"], 13, 10.5 * tk, 17, 13 * tk],
       "text-variable-anchor": ["left", "right", "top", "bottom"], "text-radial-offset": 0.75, "text-justify": "auto", "text-max-width": 8,
-      "text-padding": 2, "text-optional": false, "icon-optional": false, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
+      "text-padding": 2, "text-optional": false, "icon-optional": false, "icon-allow-overlap": true, "icon-ignore-placement": true, "symbol-sort-key": ["coalesce", ["get", "rank"], 50] },
     paint: { "text-color": kind, "text-halo-color": "#ffffff", "text-halo-width": 1.6 } });
 
   map.addSource("route", { type: "geojson", data: { type: "Feature", properties: {}, geometry: { type: "LineString", coordinates: R.path } } });
