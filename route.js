@@ -6,7 +6,7 @@ window.ROUTE = {
   distance: "about 3.4 km",
   googleMaps: "https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac",
   // Wedding details shown on the guest page (English and Bengali).
-  event: { en: "Fri, 29 Jan 2027 · 6:24 pm", bn: "শুক্রবার, ২৯ জানুয়ারি ২০২৭ · সন্ধ্যা ৬:২৪" },
+  event: { en: "Fri, 29 Jan · 6:24 pm", bn: "শুক্রবার, ২৯ জানুয়ারি · সন্ধ্যা ৬:২৪" },
   venue: {
     en: ["SBI Housing Community Center", "3rd Lane, 56 Banerjee Para Road, Paschim Putiyari, Kolkata 700041"],
     bn: ["এসবিআই হাউজিং কমিউনিটি সেন্টার", "৩য় লেন, ৫৬ ব্যানার্জি পাড়া রোড, পশ্চিম পুটিয়ারি, কলকাতা ৭০০০৪১"]
