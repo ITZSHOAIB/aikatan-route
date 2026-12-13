@@ -33,7 +33,8 @@ button{font:inherit;color:inherit}
 .go{display:flex;align-items:center;justify-content:center;gap:10px;min-height:56px;border-radius:999px;background:#7a1325;color:#fff;font-weight:500;font-size:19px;text-decoration:none;box-shadow:0 3px 0 #4a0b16,inset 0 0 0 2px #b8862b}
 .go:active{transform:translateY(2px);box-shadow:0 1px 0 #4a0b16,inset 0 0 0 2px #b8862b}
 .ttl{margin:0;flex:1;min-width:0;font:700 26px/1.1 "Cormorant Garamond","Hind Siliguri",serif;color:#7a1325;text-align:left}.ttl b{font-weight:inherit}.ttl span{display:block;font:500 15px "Jost","Hind Siliguri",sans-serif;color:#7b6a55;margin-top:3px}
-.head{display:flex;align-items:center;gap:10px;margin:0 0 12px;cursor:pointer}
+.head{display:flex;align-items:center;gap:10px;margin:0 0 4px;cursor:pointer}
+#more .go{margin:10px 0 4px}
 .chev{flex:none;width:44px;height:44px;border-radius:50%;border:1.5px solid #d8b56a;background:#fffaf0;display:grid;place-items:center;cursor:pointer;padding:0;transition:transform .2s}
 .sheet.open .chev{transform:rotate(180deg)}
 .lang{flex:none;min-height:40px;padding:0 14px;border-radius:999px;border:1.5px solid #d8b56a;background:#fffaf0;color:#7a1325;font:600 14px "Hind Siliguri","Jost",sans-serif;cursor:pointer}
@@ -99,9 +100,9 @@ li svg{opacity:.45}
 <button class="lang" id="lang" type="button" lang="bn">বাংলা</button>
 <button class="chev" id="dir" type="button" aria-label="Show details and directions"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m6 15 6-6 6 6"/></svg></button>
 </div>
+<div id="more">
 <a class="go" id="go" href="https://maps.app.goo.gl/AuztPznBaSWX6hBn9?g_st=ac" target="_blank" rel="noopener">
 <svg width="22" height="22" viewBox="0 0 24 24" fill="#fff"><path d="M3 11 21 3l-8 18-2-8-8-2Z"/></svg><span id="t-start">Start navigation</span></a>
-<div id="more">
 <div class="info">
 <h2 id="t-venue">Venue</h2>
 <div class="addr"><p id="t-addr"></p><button class="copy" id="copy" type="button" aria-label="Copy address" title="Copy address"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#7a1325" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="9" width="11" height="11" rx="2"/><path d="M5 15H4a1 1 0 0 1-1-1V4a1 1 0 0 1 1-1h10a1 1 0 0 1 1 1v1"/></svg></button></div>
@@ -187,11 +188,11 @@ sheet.addEventListener('touchend',e=>{if(y0===null)return;const dy=e.changedTouc
 try{
   map=new maplibregl.Map({container:'map',style:MAP_STYLE,bounds:routeBounds(),fitBoundsOptions:{padding:pad()},
     attributionControl:{compact:true},dragRotate:false,pitchWithRotate:false,maxZoom:19});
-}catch(e){msg.dataset.err=1;msg.textContent=lang==='bn'?'এই ফোনে ম্যাপ খোলা যাচ্ছে না। গুগল ম্যাপে যেতে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not open on this phone. Tap Start navigation to use Google Maps.';}
+}catch(e){msg.dataset.err=1;msg.textContent=lang==='bn'?'এই ফোনে ম্যাপ খোলা যাচ্ছে না। নিচের প্যানেল খুলে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not open on this phone. Open the panel below and tap Start navigation to use Google Maps.';}
 if(map){
   map.touchZoomRotate.disableRotation();
   map.on('load',()=>{msg.classList.add('gone');drawRoute(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))});
-  map.on('error',e=>{if(!map.loaded()){msg.dataset.err=1;msg.textContent=lang==='bn'?'ম্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন, বা নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not load. Check your internet, or tap Start navigation.'}});
+  map.on('error',e=>{if(!map.loaded()){msg.dataset.err=1;msg.textContent=lang==='bn'?'ম্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন, বা নিচের প্যানেল খুলে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not load. Check your internet, or open the panel below and tap Start navigation.'}});
   const fit=()=>fitWithLabels(map,pad());
   $('fit').onclick=fit;
   const geo=new maplibregl.GeolocateControl({positionOptions:{enableHighAccuracy:true},trackUserLocation:true,showAccuracyCircle:true,fitBoundsOptions:{maxZoom:17}});
