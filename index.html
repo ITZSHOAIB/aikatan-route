@@ -59,8 +59,8 @@ button{font:inherit;color:inherit}
 .cabs a:active{opacity:.85}
 html[lang=bn] .info p{font-size:17.5px}html[lang=bn] li button{font-size:18px}html[lang=bn] li small{font-size:15px}
 html[lang=bn] .info h2,html[lang=bn] #t-dir{font-size:15px!important;letter-spacing:0}html[lang=bn] .ttl span{font-size:15px}html[lang=bn] .go{font-size:18px}
-#more{display:none;overflow:auto;margin:6px -16px 0;padding:0 16px;overscroll-behavior:contain}
-.sheet.open #more{display:block}
+#more{max-height:0;opacity:0;overflow:hidden;margin:0 -16px;padding:0 16px;overscroll-behavior:contain;visibility:hidden;transition:max-height .34s cubic-bezier(.2,.8,.2,1),opacity .22s ease,margin .34s ease,visibility 0s linear .34s}
+.sheet.open #more{max-height:72dvh;opacity:1;overflow:auto;margin-top:6px;visibility:visible;transition:max-height .38s cubic-bezier(.2,.8,.2,1),opacity .28s ease .06s,margin .3s ease,visibility 0s}
 ol{list-style:none;margin:0;padding:0}
 li button{color:#4a0b16;width:100%;display:grid;grid-template-columns:38px 1fr;gap:12px;align-items:center;padding:12px 0;border:0;border-bottom:1px solid #eadcc0;background:none;text-align:left;font-size:17px;cursor:pointer}
 li button:active{background:#f6ecd8}
@@ -82,7 +82,30 @@ li svg{opacity:.45}
   .sheet{left:16px;right:auto;top:auto;bottom:16px;width:380px;border-radius:18px;max-height:calc(100dvh - 120px)}
   .ctl{top:16px;right:16px}
 }
-@media (prefers-reduced-motion:reduce){*{transition:none!important}}
+/* Micro-interactions */
+.sheet{animation:sheetIn .55s cubic-bezier(.2,.9,.25,1.05) .25s both}
+@keyframes sheetIn{from{transform:translateY(110%)}to{transform:none}}
+.go,.chev,.lang,.copy,.cabs a,.calls a,li button,.ctl button{transition:transform .12s ease,background-color .15s ease,box-shadow .15s ease,opacity .15s ease}
+.go:active,.chev:active,.lang:active,.copy:active,.cabs a:active,.calls a:active,.ctl button:active{transform:scale(.96)}
+li button:active{transform:scale(.99)}
+.sheet.open li{animation:stepIn .38s cubic-bezier(.2,.8,.2,1) both}
+.sheet.open li:nth-child(1){animation-delay:.10s}.sheet.open li:nth-child(2){animation-delay:.15s}.sheet.open li:nth-child(3){animation-delay:.20s}
+.sheet.open li:nth-child(4){animation-delay:.25s}.sheet.open li:nth-child(5){animation-delay:.30s}.sheet.open li:nth-child(n+6){animation-delay:.35s}
+.sheet.open .info>*{animation:stepIn .34s cubic-bezier(.2,.8,.2,1) both .04s}
+@keyframes stepIn{from{opacity:0;transform:translateY(8px)}to{opacity:1;transform:none}}
+.copy svg{transition:transform .2s ease}
+.copy.done{background:#0e4f52;border-color:#0e4f52}.copy.done svg{stroke:#fff;transform:scale(1.1)}
+.sheet.swap .head,.sheet.swap #more{opacity:.25;transition:opacity .12s ease}
+.head,#more{transition-property:max-height,opacity,margin,visibility}
+.stop.dot b{animation:pinPop .45s cubic-bezier(.3,1.6,.5,1) both}
+.stop.lab span{animation:labIn .35s ease both}
+@keyframes pinPop{from{transform:scale(0)}to{transform:scale(1)}}
+@keyframes labIn{from{opacity:0}to{opacity:1}}
+.ctl button.on{animation:pulse 1.8s ease-out infinite}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(122,19,37,.45)}100%{box-shadow:0 0 0 14px rgba(122,19,37,0)}}
+.toast{transition:opacity .2s ease,transform .25s cubic-bezier(.2,.8,.2,1);transform:translate(-50%,-8px)}
+.toast.show{transform:translate(-50%,0)}
+@media (prefers-reduced-motion:reduce){*,*::before,*::after{transition:none!important;animation:none!important}}
 </style>
 </head>
 <body>
@@ -166,8 +189,8 @@ const applyLang=()=>{
   renderSteps();
   if(map&&map._stops){relabel(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))}
 };
-$('lang').onclick=e=>{e.stopPropagation();lang=lang==='en'?'bn':'en';applyLang();$('t-open').textContent=sheet.classList.contains('open')?T[lang].close:T[lang].open};
-$('copy').onclick=async()=>{const a=R.venue[lang].join(', ');try{await navigator.clipboard.writeText(a);say(T[lang].copied)}catch(e){say(a)}};
+$('lang').onclick=e=>{e.stopPropagation();lang=lang==='en'?'bn':'en';sheet.classList.add('swap');setTimeout(()=>{applyLang();sheet.classList.remove('swap')},120);$('t-open').textContent=sheet.classList.contains('open')?T[lang].close:T[lang].open};
+$('copy').onclick=async()=>{const a=R.venue[lang].join(', '),b=$('copy'),icon=b.innerHTML;try{await navigator.clipboard.writeText(a);buzz();say(T[lang].copied);b.classList.add('done');b.innerHTML='<svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12.5 10 17l9-10"/></svg>';setTimeout(()=>{b.classList.remove('done');b.innerHTML=icon},1600)}catch(e){say(a)}};
 
 const wide=()=>innerWidth>=900;
 const pad=()=>{
@@ -176,7 +199,8 @@ const pad=()=>{
   return{top:40,bottom:sheet.getBoundingClientRect().height+30,left:side,right:side};
 };
 applyLang();
-const setOpen=o=>{sheet.classList.toggle('open',o);$('head').setAttribute('aria-expanded',o);$('t-open').textContent=o?T[lang].close:T[lang].open};
+const buzz=()=>{try{navigator.vibrate&&navigator.vibrate(8)}catch(e){}};
+const setOpen=o=>{if(sheet.classList.contains('open')!==o)buzz();sheet.classList.toggle('open',o);$('head').setAttribute('aria-expanded',o);$('t-open').textContent=o?T[lang].close:T[lang].open};
 const toggle=()=>setOpen(!sheet.classList.contains('open'));
 $('head').addEventListener('click',e=>{if(e.target.closest('#lang'))return;toggle()});
 $('head').addEventListener('keydown',e=>{if((e.key==='Enter'||e.key===' ')&&!e.target.closest('#lang')){e.preventDefault();toggle()}});
@@ -193,7 +217,7 @@ try{
 }catch(e){msg.dataset.err=1;msg.textContent=lang==='bn'?'এই ফোনে ম্যাপ খোলা যাচ্ছে না। নিচের প্যানেল খুলে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not open on this phone. Open the panel below and tap Start navigation to use Google Maps.';}
 if(map){
   map.touchZoomRotate.disableRotation();
-  map.on('load',()=>{msg.classList.add('gone');drawRoute(map);requestAnimationFrame(()=>fitWithLabels(map,pad()))});
+  map.on('load',()=>{msg.classList.add('gone');drawRoute(map);(map._stops||[]).forEach((s,i)=>{const d=s.dot&&s.dot.getElement().querySelector('b');if(d)d.style.animationDelay=(.35+i*.12)+'s';const l=s.marker&&s.marker.getElement().querySelector('span');if(l)l.style.animationDelay=(.5+i*.12)+'s'});requestAnimationFrame(()=>fitWithLabels(map,pad()))});
   map.on('error',e=>{if(!map.loaded()){msg.dataset.err=1;msg.textContent=lang==='bn'?'ম্যাপ লোড হচ্ছে না। ইন্টারনেট দেখুন, বা নিচের প্যানেল খুলে নেভিগেশন শুরু করুন বোতামে চাপুন।':'The map could not load. Check your internet, or open the panel below and tap Start navigation.'}});
   const fit=()=>fitWithLabels(map,pad());
   $('fit').onclick=fit;
